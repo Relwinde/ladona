@@ -66,7 +66,7 @@ appointment Area
                             <a href="/shop" class="th-btn style3 fw-btn">Voir la boutique<i class="fa-solid fa-arrow-right ms-2"></i></a>
 
                         </div>
-                    </div> --}}
+                    </div>
                 </div>
             </div>
         </div>
