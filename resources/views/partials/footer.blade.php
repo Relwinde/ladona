@@ -27,7 +27,7 @@
                 </div>
                 <div class="col-md-6 col-xl-auto">
                     <div class="widget widget_nav_menu  footer-widget">
-                        <h3 class="widget_title">Liens Rapides</h3>
+                        {{-- <h3 class="widget_title">Liens Rapides</h3> --}}
                         <div class="menu-all-pages-container">
                             <ul class="menu">
                                 {{-- <li><a href="about.html">About Us</a></li>
@@ -45,19 +45,17 @@
                         <h3 class="widget_title">Nos Services</h3>
                         <div class="menu-all-pages-container">
                             <ul class="menu">
-                                {{-- <li><a href="service.html">Hands & Feet</a></li>
-                                <li><a href="service.html">Facials Waxing</a></li>
-                                <li><a href="service.html">Body Waxing</a></li>
-                                <li><a href="service.html">Brows & Lashes</a></li>
-                                <li><a href="service.html">Body Massage</a></li>
-                                <li><a href="service.html">Nail Art</a></li> --}}
+                                <li><a href="#">Soins de corps</a></li>
+                                <li><a href="#">Soins de visage</a></li>
+                                <li><a href="#">Massage</a></li>
+                                <li><a href="#">Onglerie</a></li>
                             </ul>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-xl-3">
                     <div class="widget footer-widget">
-                        <h3 class="widget_title">Nos best sellers</h3>
+                        {{-- <h3 class="widget_title">Nos best sellers</h3> --}}
                         {{-- <div class="recent-post-wrap">
                             <div class="recent-post">
                                 <div class="media-img">
