@@ -18,4 +18,8 @@ Route::get('/', function () {
     return view('pages.index');
 });
 
+Route::get('/about', function () {
+    return view('pages.about');
+})->name("about");
+
 Route::get('/shop', Shop::class);

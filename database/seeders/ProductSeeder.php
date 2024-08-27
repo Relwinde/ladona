@@ -29,6 +29,7 @@ class ProductSeeder extends Seeder
             ['name'=> 'Gamme Chewing Gum', 'category'=>2, 'price'=>83000, 'img'=>'gamme_chewing.jpg'],
             ['name'=> 'Gamme diamant noir', 'category'=>2, 'price'=>35000, 'img'=>'gamme_diamond.jpg'],
             ['name'=> 'Gamme Papaya', 'category'=>2, 'price'=>40000, 'img'=>'gamme_papaya.jpg'],
+            ['name'=> 'Gamme Extra White', 'category'=>2, 'price'=>90000, 'img'=>'gamme_extra_white.jpg'],
         // GEL
             ['name'=> 'Gel de douche Cérémonial', 'category'=>3, 'price'=>35000, 'img'=>'gel_ceremonial.jpg'],
             ['name'=> 'Gel de douche gommant miel', 'category'=>3, 'price'=>15000, 'img'=>'gel_miel.jpg'],

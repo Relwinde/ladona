@@ -36,7 +36,7 @@
                     <div class="product-img">
                         <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
                         <div class="product-action style1">
-                            <a target="_blank" href="https://wa.me/p/7098736150185125/22676344261"><span class="action-text">Acheter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                            <a target="_blank" href="https://wa.me/message/PLLBR5PMZXF5P1"><span class="action-text">Acheter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
                             {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
 
                             <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
