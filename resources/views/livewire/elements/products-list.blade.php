@@ -44,7 +44,7 @@
                     </div>
                     <div class="product-grid_wrapper">
                         <div class="product-content">
-                            <h3 class="box-title"><a class="text-inherit" href="#">{{ $product->name }}</a>
+                            <h3 class="box-title"><a target="_blank" class="text-inherit" href="https://wa.me/message/PLLBR5PMZXF5P1">{{ $product->name }}</a>
                             </h3>
                             <div class="product-category">{{ $product->productCategory->name }}</div>
                         </div>

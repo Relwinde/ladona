@@ -24,7 +24,7 @@ appointment Area
             </div>
             <div class="col-lg-6">
                 <div class="appointment-quote-form wow fadeInUp">
-                    <div class="row">
+                    {{-- <div class="row">
                         <div class="col-md-6 form-group">
                             <i class="fa-sharp fa-light fa-user"></i>
                             <input type="text" placeholder="Prénom(s)" class="form-control">
@@ -63,10 +63,10 @@ appointment Area
                             <i class="fa-light fa-clock"></i>
                         </div> --}}
                         <div class="btn-group justify-content-center justify-content-xl-start">
-                            <button class="th-btn style3 fw-btn">Passez votre commande <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                            <a href="/shop" class="th-btn style3 fw-btn">Voir la boutique<i class="fa-solid fa-arrow-right ms-2"></i></a>
 
                         </div>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>
