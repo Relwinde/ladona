@@ -10,6 +10,14 @@
     <meta name="keywords" content="dona - cosmétique - spa">
     <meta name="robots" content="INDEX,FOLLOW">
 
+    <meta property="og:url"                content="https://ladona-empire28.com/"/>
+    <meta property="og:type"               content="Web Site"/>
+    <meta property="og:title"              content="LA DONA EMPIRE 28"/>
+    <meta property="og:description"        content="Experte de la cosmétique, de la perte de poids et de la prise de forme. La qualité GARANTIE !"/>
+    <meta name=" author" content="LA DONA EMPIRE 28"/> 
+    <meta property="og:image"              content="https://ladona-empire28.com/img/logo/thumb.jpg" />
+    <meta name="googlebot" content="notranslate">
+
     <!-- Mobile Specific Metas -->
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 
