@@ -14,8 +14,8 @@
     <meta property="og:type"               content="Web Site"/>
     <meta property="og:title"              content="LA DONA EMPIRE 28"/>
     <meta property="og:description"        content="Experte de la cosmétique, de la perte de poids et de la prise de forme. La qualité GARANTIE !"/>
-    <meta name=" author" content="LA DONA EMPIRE 28"/> 
-    <meta property="og:image"              content="https://ladona-empire28.com/img/logo/thumb.jpg" />
+    <meta name="author" content="Relwindé"/> 
+    <meta property="og:image"              content="https://ladona-empire28.com/assets/img/icon.jpg" />
     <meta name="googlebot" content="notranslate">
 
     <!-- Mobile Specific Metas -->
