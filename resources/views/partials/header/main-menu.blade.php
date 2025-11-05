@@ -26,9 +26,8 @@
                     <div class="col-auto d-none d-xl-block">
                         <div class="header-button">
                             {{-- <button type="button" class="icon-btn searchBoxToggler"><i class="far fa-search"></i></button> --}}
-                            {{-- <a href="" class="icon-btn sideMenuToggler2"><i class="fa-light fa-cart-shopping"></i>
-                                <span class="badge">5</span></a> --}}
-                            <a href="" class="icon-btn sideMenuToggler"><i class="fa-light fa-grid"></i></a>
+                            @livewire('elements.shoping-cart-icon')
+                            {{-- <a href="" class="icon-btn sideMenuToggler"><i class="fa-light fa-grid"></i></a> --}}
 
                             <a href="/shop" class="th-btn style3"><i class="fa-light fa-cart-shopping"></i> Visitez notre store<i class="fa-regular fa-arrow-right ms-2"></i></a>
                         </div>
