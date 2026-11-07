@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Livewire\Pages\Shop;
 use Illuminate\Support\Facades\Route;
 
@@ -9,8 +10,8 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "web" middleware group. Make something great!
+| routes are loaded from bootstrap/app.php and assigned to the "web"
+| middleware group. Make something great!
 |
 */
 
@@ -23,3 +24,9 @@ Route::get('/about', function () {
 })->name("about");
 
 Route::get('/shop', Shop::class);
+
+Route::prefix('/admin')->group(function () {
+    Route::get('/', DashboardController::class)->name('admin.dashboard');
+})->middleware(['auth', 'verified']);
+
+require_once __DIR__ . '/auth.php';

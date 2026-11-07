@@ -1,7 +1,9 @@
-
-
-
 @extends('layouts.main')
+
+@section('meta')
+    <title>La Dona | À propos</title>
+@endsection
+
 @section('content')
     <!--==============================
         Breadcumb
@@ -18,9 +20,8 @@
                     </div>
                 </div>
             </div>
-        </div><!--==============================
-    About Area  
-    ==============================-->
+        </div>
+        
         <div class="about-sec overflow-hidden space" id="about-sec">
             <div class="container align-item-center">
                 <div class="row">

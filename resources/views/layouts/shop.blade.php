@@ -1,5 +1,5 @@
 <!doctype html>
-<html class="no-js" lang="zxx" style="--theme-color: #a032a3;">
+<html class="no-js" lang="fr" style="--theme-color: #a032a3;">
 
 <head>
     <meta charset="utf-8">

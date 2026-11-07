@@ -1,5 +1,9 @@
 @extends('layouts.main')
 
+@section('meta')
+    <title>La Dona | Accueil</title>
+@endsection
+
 @section('content')
 
     @include('partials.home.slider')

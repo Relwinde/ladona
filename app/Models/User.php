@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Enums\Role;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 
@@ -18,8 +19,11 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'firstname',
+        'lastname',
         'email',
+        'phone',
+        'role',
         'password',
     ];
 
@@ -39,6 +43,14 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
+        'role' => Role::class,
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Return the authenticated user home page path
+     */
+    public function getHomePath(): string {
+        return $this->role === Role::ADMIN ? '/admin' : '/profile';
+    }
 }
