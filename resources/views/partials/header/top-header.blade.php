@@ -7,7 +7,7 @@
                             <li><i class="far fa-phone"></i><a href="#">+226 25 65 95 59</a></li>
                             <li><i class="far fa-envelope"></i><a href="mailto:info@ladona-empire28.com">info@ladona-empire28.com</a></li>
                             <li><i class="fal fa-location-dot"></i>Avenue Sembène Ousmane, Ouagadougou, Burkina Faso</li>
-                            <li><i class="fa-light fa-clock"></i>Mon - Sat: 8 AM - 15 PM Sunday Off</li>
+                            <li><i class="fa-light fa-clock"></i>De Lundi à Samedi: 8H - 15H</li>
                         </ul>
                     </div>
                 </div>

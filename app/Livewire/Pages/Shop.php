@@ -1,13 +1,14 @@
 <?php
-
 namespace App\Livewire\Pages;
 
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.shop')]
 class Shop extends Component
 {
     public function render()
     {
-        return view('livewire.pages.shop')->layout('layouts.shop');
+        return view('livewire.pages.shop');
     }
 }
