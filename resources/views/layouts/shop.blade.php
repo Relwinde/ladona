@@ -59,6 +59,12 @@
     <!-- Theme Custom CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
+    <style>
+        .dropdown-item:active {
+            background-color: #a032a3;
+        }
+    </style>
+
 </head>
 
 <body>
