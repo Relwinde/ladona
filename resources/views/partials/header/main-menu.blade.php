@@ -1,3 +1,5 @@
+@use('App\Enums\Role')
+
 <div class="sticky-wrapper">
     <!-- Main Menu Area -->
     <div class="menu-area">
@@ -6,7 +8,7 @@
                 <div class="col-auto">
                     <div class="header-logo">
                         <a href="/">
-                            <img src="assets/img/logo-rect.png" alt="LA DONA">
+                            <img src="{{ asset('assets/img/logo-rect.png') }}" alt="LA DONA">
                         </a>
                     </div>
                 </div>
@@ -34,7 +36,12 @@
                                 </button>
 
                                 <ul class="dropdown-menu" aria-labelledby="user-dropdown">
-                                    <li><a class="dropdown-item" href="#">Consulter mon profil</a></li>
+                                    @if (auth()->user()->role === Role::ADMIN)
+                                        <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Ouvrir le tableau de bord</a></li>
+                                    @else
+                                        <li><a class="dropdown-item" href="{{ route('profile.view') }}">Consulter mon profil</a></li>
+                                    @endif
+
                                     <form action="{{ route('auth.logout') }}" method="POST">
                                         @csrf
                                         <button type="submit" class="dropdown-item">Me deconnecter</button>

@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'Précédent' => '&laquo; Précédent',
-    'Suivant' => 'Suivant &raquo;',
+    'previous' => '&laquo; Précédent',
+    'next' => 'Suivant &raquo;',
 
 ];

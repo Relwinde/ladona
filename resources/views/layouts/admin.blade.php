@@ -42,9 +42,7 @@
         @include('partials.admin.header')
 
         <main id="main-container">
-            <div class="content content-full">
-                @yield('conent')
-            </div>
+            @yield('content')
         </main>
     </div>
 

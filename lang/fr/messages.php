@@ -6,11 +6,31 @@ return [
 			'alreadyVerified' => 'Votre adresse email est déjà vérifiée.',
 			'verified' => 'Votre adresse email a été vérifiée.',
 			'linkSent' => 'Un nouveau lien de vérification vient de vous être envoyé.',
+		],
+		'profile' => [
+			'updated.infos' => 'Vos informations ont été mise à jour.',
+			'updated.password' => 'Votre mot de passe a été modifié.',
 		]
 	],
+
+	'users' => [
+		'created' => 'Le compte utilisateur a été ajouté avec succès.',
+		'updated' => 'Le compte utilisateur a été modifié avec succès.',
+		'deleted' => 'Le compte utilisateur a été supprimé avec succès.',
+		'notFound' => 'Le compte utilisateur n\'existe plus.',
+	],
+	
+	'categories' => [
+		'created' => 'La catégorie a été ajoutée avec succès.',
+		'updated' => 'La catégorie a été modifiée avec succès.',
+		'deleted' => 'La catégorie a été supprimée avec succès.',
+		'notFound' => 'La catégorie n\'existe plus.',
+	],
+
 	'products' => [
-		'created' => 'Le produit a été enrégistré avec succès.',
+		'created' => 'Le produit a été enregistré avec succès.',
 		'deleted' => 'Le produit a été supprimé avec succès.',
 		'updated' => 'Le produit a été modifié avec succès.',
+		'notFound' => 'Le produit n\'existe plus.',
 	],
 ];

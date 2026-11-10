@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
@@ -17,9 +16,9 @@ class UpdateProfileController extends Controller
 
         $validated = $request->validate([
             'firstname' => ['required', 'string', 'max:255'],
-            'lastname' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'lastname'  => ['required', 'string', 'max:255'],
+            'email'     => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
+            'phone'     => ['nullable', 'string', 'max:30'],
         ]);
 
         if ($validated['email'] !== $user->email) {
@@ -28,6 +27,7 @@ class UpdateProfileController extends Controller
 
         $user->fill($validated)->save();
 
-        return to_route('profile.name')->with('status', 'Vos informations ont été mises à jour.');
+        return to_route('profile.view')
+            ->with('success', __('messages.auth.profile.updated.infos'));
     }
 }

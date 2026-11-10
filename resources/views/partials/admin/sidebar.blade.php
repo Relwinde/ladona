@@ -9,7 +9,9 @@
                  <i class="fa fa-circle-notch text-primary"></i>
              </span>
              <span class="smini-hide font-size-h5 tracking-wider font-w400">
-                 Administration
+                 <strong class="text-uppercase">La Dona</strong>
+                 <span>|</span>
+                 <span>Admin</span>
              </span>
          </a>
          <!-- END Logo -->
@@ -29,6 +31,36 @@
                          <i class="nav-main-link-icon si si-speedometer"></i>
                          <span class="nav-main-link-name">Dashboard</span>
                      </a>
+                 </li>
+
+                 <li class="nav-main-item">
+                    <a @class([
+                         'nav-main-link',
+                         'active' => Request::routeIs('users.*'),
+                     ]) href="{{ route('users.index') }}">
+                        <i class="nav-main-link-icon si si-users"></i>
+                        <span class="nav-main-link-name">Utilisateurs</span>
+                    </a>
+                 </li>
+
+                 <li class="nav-main-item">
+                    <a @class([
+                         'nav-main-link',
+                         'active' => Request::routeIs('products.*'),
+                     ]) href="{{ route('products.index') }}">
+                        <i class="nav-main-link-icon si si-bag"></i>
+                        <span class="nav-main-link-name">Produits</span>
+                    </a>
+                 </li>
+
+                 <li class="nav-main-item">
+                    <a @class([
+                         'nav-main-link',
+                         'active' => Request::routeIs('categories.*'),
+                     ]) href="{{ route('categories.index') }}">
+                        <i class="nav-main-link-icon si si-tag"></i>
+                        <span class="nav-main-link-name">Catégories</span>
+                    </a>
                  </li>
              </ul>
          </div>

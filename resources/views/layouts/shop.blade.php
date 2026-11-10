@@ -80,7 +80,7 @@
 <div class="preloader ">
     {{-- <button class="th-btn style3 preloaderCls">Cancel Preloader </button> --}}
     <div class="preloader-inner">
-        <img src="assets/img/logo-rect-white.png" alt="Rasm">
+        <img src="assets/img/logo-rect-white.png" alt="La Dona">
         <span class="loader"></span>
     </div>
 </div>

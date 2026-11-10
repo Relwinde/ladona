@@ -12,13 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('products', function (Blueprint $table) {
-            $table->id();
+            $table->ulid('id')->primary();
+            $table->string('name')->unique(); 
+            $table->string('slug')->unique();
+            $table->string('img')->unique();
+            $table->unsignedBigInteger('category_id')->nullable();
+            $table->foreign('category_id')->references('id')->on('categories')->onDelete('cascade');
             $table->timestamps();
-            $table->string('name')->unique();      
-            $table->string('img')->unique();      
-            $table->string('link')->unique()->nullable();      
-            $table->unsignedBigInteger('category')->nullable();
-            $table->foreign('category')->references('id')->on('categories')->onDelete('cascade');
         });
     }
 

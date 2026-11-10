@@ -3,17 +3,25 @@
 namespace App\Models;
 
 use App\Models\Category;
+use App\Traits\Searchable;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Product extends Model
 {
-    use HasFactory;
-    protected $guarded = [];
+    use HasFactory, HasUlids, Searchable;
+    protected $fillable = [
+        'name',
+        'slug',
+        'img',
+        'category_id',
+        'price',
+    ];
     
-    public function productCategory (){
-        return $this->belongsTo(Category::class, 'category');
+    public function category(): BelongsTo {
+        return $this->belongsTo(Category::class);
     }
-
 
 }
