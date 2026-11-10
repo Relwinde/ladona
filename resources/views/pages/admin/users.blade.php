@@ -43,7 +43,7 @@
             </div>
         @endif
 
-        @livewire('elements.users-list')
+        @livewire('elements.admin.users-table')
 
         <div class="modal" id="create-form-modal" tabindex="-1" role="dialog" aria-labelledby="create-form-modal"
             aria-hidden="true">

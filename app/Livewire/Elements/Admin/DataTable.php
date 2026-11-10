@@ -1,5 +1,5 @@
 <?php
-namespace App\Livewire\Elements;
+namespace App\Livewire\Elements\Admin;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Number;
@@ -25,10 +25,21 @@ class DataTable extends Component
     ];
 
     /**
+     * Array listing the relations to count when querying
+     * @var array<int, string>
+     */
+    public array $withCounts = [];
+
+    /**
      * @var array<int, string>
      */
     public array $searchAttrs = [];
 
+    /**
+     * The datatable parent page url path
+     */
+    public string $path = '/';
+    
     #[Url( as : 'q')]
     public ?string $search = null;
 
@@ -75,8 +86,10 @@ class DataTable extends Component
     {
         return $this->model::query()
             ->when($this->search, fn($q) => $q->search($this->search, $this->searchAttrs))
+            ->when(!empty($this->withCounts), fn($q) => $q->withCount($this->withCounts))
             ->orderBy($this->sortBy, $this->sortOrder)
             ->paginate($this->length)
-            ->withQueryString();
+            ->withQueryString()
+            ->withPath($this->path);
     }
 }

@@ -91,7 +91,7 @@ class ProductsController extends Controller
 
     private function storeImage(UploadedFile $image): string
     {
-        $filename = 'admin-upload-' . Str::uuid() . '.' . $image->guessExtension();
+        $filename = 'product-' . Str::uuid() . '.' . $image->guessExtension();
         $image->move(public_path('assets/img/product'), $filename);
 
         return $filename;

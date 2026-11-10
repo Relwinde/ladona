@@ -1,12 +1,13 @@
 <?php
-namespace App\Livewire\Elements;
+namespace App\Livewire\Elements\Admin;
 
-use App\Livewire\Elements\DataTable;
+use App\Livewire\Elements\Admin\DataTable;
 use App\Models\User;
 
-class UsersList extends DataTable
+class UsersTable extends DataTable
 {
     public string $model = User::class;
+    public string $path = '/admin/users';
 
     public array $columns = [
         'role'       => ['name' => 'Role'],
@@ -23,6 +24,6 @@ class UsersList extends DataTable
 
     public function render()
     {
-        return view('livewire.elements.users-list');
+        return view('livewire.elements.admin.users-table');
     }
 }

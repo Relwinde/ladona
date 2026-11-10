@@ -33,6 +33,6 @@
             </div>
         @endif
 
-        @livewire('elements.admin-products-list')
+        @livewire('elements.admin.products-table')
     </div>
 @endsection

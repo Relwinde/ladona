@@ -1,22 +1,22 @@
-<div class="block block-rounded">
+<div class="block block-rounded" style="overflow-x: hidden;">
     <div class="block-content block-content-full">
         <div class="row">
-            <div class="col-sm-12 d-flex flex-column flex-md-row justify-content-md-between align-items-md-center">
-                <div class="input-group" style="max-width: 300px;">
+            <div class="col-sm-12 d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+                <div class="input-group datatable-search">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
                             <i class="fa fa-search"></i>
                         </span>
                     </div>
                     <input type="text" class="form-control" id="datatable-search" name="datatable-search"
-                        placeholder="Rechercher" wire:model.live="search">
+                        placeholder="Rechercher" wire:model.live.debounce="search">
                 </div>
 
                 @yield('new-entry')
             </div>
         </div>
 
-        <div class="mt-2 dataTables_wrapper dt-bootstrap4 no-footer">
+        <div class="datatable-container mt-2 dataTables_wrapper dt-bootstrap4 no-footer">
             <div class="row">
                 <div class="col-sm-12">
                     <table class="table table-bordered table-striped table-vcenter">

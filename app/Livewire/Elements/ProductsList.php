@@ -1,56 +1,62 @@
 <?php
-
 namespace App\Livewire\Elements;
 
-use App\Models\Product;
-use Livewire\Component;
 use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Url;
+use Livewire\Component;
 use Livewire\WithPagination;
 
 class ProductsList extends Component
 {
-    public $search;
-
-    public $category;
-
-    public $articles_number;
-
-    public $amount = 0;
-
-    public $cart_articles = [];
-
     use WithPagination;
+
+    #[Url( as : 'q')]
+    public ?string $search = null;
+
+    public string $category = 'all';
+
+    public int $articles_number;
+
+    public int $amount = 0;
+
+    public array $cart_articles = [];
 
     public function render()
     {
-
         $categories = Category::all();
-
-        $products = Product::where('name', 'like', "%{$this->search}%")->where('category', 'like', "%{$this->category}%")->orderBy('name', 'ASC')->paginate(12);
-
-
-        return view('livewire.elements.products-list', ['categories'=>$categories, 'products'=>$products]);
-
+        return view('livewire.elements.products-list', compact('categories'));
     }
-    public function addProduct(Product $product) {
-        if (isset($this->cart_articles[$product->id])) {
-            $this->cart_articles[$product->id]++;
+
+    #[Computed]
+    public function products(): LengthAwarePaginator
+    {
+        return Product::where('name', 'like', "%{$this->search}%")
+            ->when($this->category !== 'all', fn($q) => $q->where('category_id', $this->category))
+            ->orderBy('name', 'ASC')->paginate(12);
+    }
+
+    public function addProduct(string $productId)
+    {
+        if (isset($this->cart_articles[$productId])) {
+            $this->cart_articles[$productId]++;
         } else {
-            $this->cart_articles[$product->id] = 1;
+            $this->cart_articles[$productId] = 1;
         }
 
         $this->amount = 0;
 
-        foreach ($this->cart_articles as $product => $volume){
-            $this->amount = $this->amount + Product::find($product)->price * $volume;
+        foreach ($this->cart_articles as $id => $volume) {
+            $this->amount = $this->amount + Product::find($id)->price * $volume;
         }
-        
-        $this->dispatch("add-article");
 
+        $this->dispatch("add-article");
     }
 
-
-    public function removeProduct(Product $product) {
+    public function removeProduct(Product $product)
+    {
         if (isset($this->cart_articles[$product->id])) {
             if ($this->cart_articles[$product->id] > 1) {
                 $this->cart_articles[$product->id]--;
@@ -61,8 +67,7 @@ class ProductsList extends Component
 
         $this->amount = 0;
 
-
-        foreach ($this->cart_articles as $product => $volume){
+        foreach ($this->cart_articles as $product => $volume) {
             $this->amount = $this->amount + Product::find($product)->price * $volume;
         }
         $this->dispatch("remove-article");

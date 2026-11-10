@@ -1,7 +1,7 @@
-@props(['userId'])
+@props(['user'])
 
-<div class="modal fade" id="delete-form-modal-{{ $userId }}" tabindex="-1" role="dialog"
-    aria-labelledby="delete-form-modal-{{ $userId }}" aria-hidden="true">
+<div class="modal fade" id="delete-form-modal-{{ $user->id }}" tabindex="-1" role="dialog"
+    aria-labelledby="delete-form-modal-{{ $user->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-popout" role="form">
         <div class="modal-content">
             <div class="block block-rounded block-themed block-transparent mb-0">
@@ -13,7 +13,7 @@
                         </button>
                     </div>
                 </div>
-                <form action="{{ route('users.destroy', $userId) }}" method="post">
+                <form action="{{ route('users.destroy', $user->id) }}" method="post">
                     @csrf
                     @method('DELETE')
                     <div class="block-content">
@@ -22,7 +22,7 @@
                             <i class="fa fa-exclamation"></i>
                         </div>
                         <div class="text-center">
-                            <h3 class="h-3">Sûr de la suppression</h3>
+                            <h3 class="h-3">Supprimer « {{ $user->name }} » ?</h3>
                             <p>Cette action est irréversible, êtes-vous sûr de vouloir poursuivre?</p>
                         </div>
                     </div>

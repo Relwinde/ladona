@@ -65,7 +65,6 @@
                         <a class="dropdown-item d-flex align-items-center justify-content-between"
                             href="{{ route('admin.profile') }}">
                             <span class="font-size-sm font-w500">Profile</span>
-                            <span class="badge badge-pill badge-primary ml-2">1</span>
                         </a>
                         <form action="{{ route('auth.logout') }}" method="post">
                             @csrf

@@ -32,6 +32,32 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
     <link rel="stylesheet" id="css-main" href="{{ asset('assets/admin/css/oneui.min.css') }}">
 
+    <style>
+        .datatable-container {
+            overflow-x: scroll;
+        }
+
+        .datatable-search {
+            max-width: 100%;
+            margin-bottom: .5rem;
+        }
+
+        @media(min-width: 576px) {
+            .datatable-search {
+                max-width: 300px;
+                margin-bottom: 0px;
+            }
+        }
+
+        @media(min-width: 1024px) {
+            .datatable-container {
+                overflow-x: initial;
+            }
+        }
+
+        
+    </style>
+
     @yield('meta')
 </head>
 

@@ -40,7 +40,7 @@
             </div>
         @endif
 
-        @livewire('elements.categories-list')
+        @livewire('elements.admin.categories-table')
 
         <div class="modal" id="create-form-modal" tabindex="-1" role="dialog" aria-labelledby="create-form-modal" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered" role="form">
