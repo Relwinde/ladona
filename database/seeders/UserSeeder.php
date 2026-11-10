@@ -20,6 +20,7 @@ class UserSeeder extends Seeder
                 'firstname' => 'John',
                 'lastname' => 'Doe',
                 'email' => 'johndoe@gmail.com',
+                'email_verified_at' => now(),
                 'role' => Role::CUSTOMER,
                 'password' => Hash::make('strong@pwd1234'),
             ],
@@ -27,6 +28,7 @@ class UserSeeder extends Seeder
                 'firstname' => 'Admin',
                 'lastname' => 'Fist',
                 'email' => 'adminfist@gmail.com',
+                'email_verified_at' => now(),
                 'role' => Role::ADMIN,
                 'password' => Hash::make('strong@adminpwd1234'),
             ]

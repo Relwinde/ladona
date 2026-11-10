@@ -2,6 +2,7 @@
 
 use App\Exceptions\Handler as AppExceptionHandler;
 use App\Http\Middleware\EnsureEmailIsNotVerified;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,7 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
     )
-    ->withEvents(discover: false)
+    ->withEvents(discover: true)
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->throttleApi('api');
         $middleware->redirectGuestsTo(
@@ -34,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
             },
         );
         $middleware->alias([
+            'isAdmin' => EnsureUserIsAdmin::class,
             'notVerified' => EnsureEmailIsNotVerified::class,
         ]);
     })

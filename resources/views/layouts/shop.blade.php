@@ -59,6 +59,12 @@
     <!-- Theme Custom CSS -->
     <link rel="stylesheet" href="assets/css/style.css">
 
+    <style>
+        .dropdown-item:active {
+            background-color: #a032a3;
+        }
+    </style>
+
 </head>
 
 <body>
@@ -80,7 +86,7 @@
 <div class="preloader ">
     {{-- <button class="th-btn style3 preloaderCls">Cancel Preloader </button> --}}
     <div class="preloader-inner">
-        <img src="assets/img/logo-rect-white.png" alt="Rasm">
+        <img src="assets/img/logo-rect-white.png" alt="La Dona">
         <span class="loader"></span>
     </div>
 </div>

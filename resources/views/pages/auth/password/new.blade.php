@@ -18,7 +18,7 @@
 
                 @if (session('error'))
                     <div class="alert alert-danger alert-dismissable" role="alert">
-                        <p class="mb-0">{{ $message }}</p>
+                        <p class="mb-0">{{ session('error') }}</p>
                         <button type="button" class="close" data-dismiss="alert" aria-label="Close">
                             <span aria-hidden="true">
                                 <i class="fa fa-close"></i>

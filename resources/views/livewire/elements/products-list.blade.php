@@ -12,9 +12,11 @@
             <div class="col-md-auto">
                 <form class="woocommerce-ordering" method="get">
                     <select wire:model.live="category" class="orderby" aria-label="Shop order">
-                        <option value="" selected="selected">Selectionner une catégorie</option>
+                        <option value="all" selected="selected">Selectionner une catégorie</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->name }}</option> 
+                            <option value="{{ $category->id }}" @selected($category->id === $this->category)>
+                                {{ $category->name }}
+                            </option> 
                         @endforeach
                     </select>
 
@@ -26,7 +28,7 @@
         </div>
     </div>
     <div class="text-center">
-        {{ $products->links() }}
+        {{ $this->products->links('vendor.pagination.bootstrap-5') }}
         {{-- <ul>
             <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
             <li><a href="blog.html">1</a></li>
@@ -36,13 +38,13 @@
     </div>
     <div class="row">
 
-        @foreach ($products as $product)
+        @foreach ($this->products as $product)
             <div class="col-xl-4 col-md-4 col-sm-4 col-6">
                 <div class="th-product product-grid">
                     <div class="product-img">
                         <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
                         <div class="product-action style1">
-                            <a wire:click='addProduct({{ $product->id }})' href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                            <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
                             {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
 
                             <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
@@ -52,7 +54,7 @@
                         <div class="product-content">
                             <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
                             </h3>
-                            <div class="product-category">{{ $product->productCategory->name }}</div>
+                            <div class="product-category">{{ $product->category->name }}</div>
                         </div>
                         <div class="product-grid_content">
                             <span class="price">{{ $product->price }} FCFA</span>
@@ -66,8 +68,8 @@
             </div>     
         @endforeach
     </div>                
-    <div class="text-center">
-        {{ $products->links() }}
+    <div class="mt-4 text-center">
+        {{ $this->products->links('vendor.pagination.bootstrap-5') }}
         {{-- <ul>
             <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
             <li><a href="blog.html">1</a></li>

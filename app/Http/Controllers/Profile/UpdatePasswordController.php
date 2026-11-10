@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
@@ -16,13 +15,14 @@ class UpdatePasswordController extends Controller
     {
         $validated = $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', Password::min(8)],
+            'password'         => ['required', 'confirmed', Password::min(8)],
         ]);
 
         $request->user()->update([
             'password' => Hash::make($validated['password']),
         ]);
 
-        return to_route('profile.name')->with('status', 'Votre mot de passe a été modifié.');
+        return to_route('profile.view')
+            ->with('status', __('messages.auth.profile.updated.password'));
     }
 }

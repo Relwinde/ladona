@@ -51,7 +51,7 @@
                     id="page-header-user-dropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                     <img class="rounded-circle" src="{{ asset('assets/img/default_avatar.svg') }}" alt="Header Avatar"
                         style="width: 21px;">
-                    <span class="d-none d-sm-inline-block ml-2">Adam</span>
+                    <span class="d-none d-sm-inline-block ml-2">{{ auth()->user()->firstname }}</span>
                     <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block ml-1 mt-1"></i>
                 </button>
                 <div class="dropdown-menu dropdown-menu-md dropdown-menu-right p-0 border-0"
@@ -59,24 +59,19 @@
                     <div class="p-3 text-center bg-primary-dark rounded-top">
                         <img class="img-avatar img-avatar48 img-avatar-thumb" src="{{ asset('assets/img/default_avatar.svg') }}"
                             alt="">
-                        <p class="mt-2 mb-0 text-white font-w500">Adam Smith</p>
-                        <p class="mb-0 text-white-50 font-size-sm">Web Developer</p>
+                        <p class="mt-2 mb-0 text-white font-w500">{{ auth()->user()->fullname }}</p>
                     </div>
                     <div class="p-2">
                         <a class="dropdown-item d-flex align-items-center justify-content-between"
-                            href="be_pages_generic_inbox.html">
-                            <span class="font-size-sm font-w500">Inbox</span>
-                            <span class="badge badge-pill badge-primary ml-2">3</span>
-                        </a>
-                        <a class="dropdown-item d-flex align-items-center justify-content-between"
-                            href="be_pages_generic_profile.html">
+                            href="{{ route('admin.profile') }}">
                             <span class="font-size-sm font-w500">Profile</span>
-                            <span class="badge badge-pill badge-primary ml-2">1</span>
                         </a>
-                        <a class="dropdown-item d-flex align-items-center justify-content-between"
-                            href="op_auth_signin.html">
-                            <span class="font-size-sm font-w500">Log Out</span>
-                        </a>
+                        <form action="{{ route('auth.logout') }}" method="post">
+                            @csrf
+                            <button type="submit" class="dropdown-item d-flex align-items-center justify-content-between">
+                            <span class="font-size-sm font-w500">Se déconnecter</span>
+                        </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -128,43 +123,10 @@
                                 </div>
                             </a>
                         </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-plus-circle text-primary"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">2 new sales, keep it up</div>
-                                    <span class="font-w500 text-muted">33 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-user-plus text-success"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">You have a new subscriber</div>
-                                    <span class="font-w500 text-muted">41 min ago</span>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a class="text-dark media py-2" href="javascript:void(0)">
-                                <div class="mr-2 ml-3">
-                                    <i class="fa fa-fw fa-check-circle text-success"></i>
-                                </div>
-                                <div class="media-body pr-2">
-                                    <div class="font-w600">You have a new follower</div>
-                                    <span class="font-w500 text-muted">42 min ago</span>
-                                </div>
-                            </a>
-                        </li>
                     </ul>
                     <div class="p-2 border-top">
                         <a class="btn btn-sm btn-light btn-block text-center" href="javascript:void(0)">
-                            <i class="fa fa-fw fa-arrow-down mr-1"></i> Load More..
+                            <i class="fa fa-fw fa-arrow-down mr-1"></i> Charger plus
                         </a>
                     </div>
                 </div>
