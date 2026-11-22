@@ -11,7 +11,6 @@ use Livewire\WithPagination;
 
 class ProductsList extends Component
 {
-    use WithPagination;
 
     #[Url( as : 'q')]
     public ?string $search = null;
@@ -23,6 +22,8 @@ class ProductsList extends Component
     public int $amount = 0;
 
     public array $cart_articles = [];
+
+    public int $step_number = 1;
 
     public function render()
     {
@@ -72,5 +73,10 @@ class ProductsList extends Component
         }
         $this->dispatch("remove-article");
 
+    }
+
+    public function set_step_number()
+    {
+        $this->step_number = 2;
     }
 }

@@ -51,9 +51,9 @@
                         @endauth
                         @livewire('elements.shoping-cart-icon')
                         {{-- <a href="" class="icon-btn sideMenuToggler"><i class="fa-light fa-grid"></i></a> --}}
-
+{{-- 
                         <a href="/shop" class="th-btn style3"><i class="fa-light fa-cart-shopping"></i> Visitez notre
-                            store<i class="fa-regular fa-arrow-right ms-2"></i></a>
+                            store<i class="fa-regular fa-arrow-right ms-2"></i></a> --}}
                         <button class="th-menu-toggle d-inline-block d-xl-none"><i class="far fa-bars"></i></button>
                     </div>
                 </div>
