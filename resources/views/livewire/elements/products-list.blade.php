@@ -90,7 +90,7 @@
                     <div class="sidemenu-content">
                         <button class="closeButton sideMenuCls"><i class="far fa-times"></i></button>
                         <div class="widget woocommerce widget_shopping_cart">
-                            @if (sizeof($cart_articles)<0)
+                            @if (sizeof($cart_articles)==0)
                                 <h3 class="widget_title">Votre panier est vide</h3>
                                 
                             @else
@@ -124,7 +124,7 @@
                                 </p>
                                 <p class="woocommerce-mini-cart__buttons buttons">
                                     @if (sizeof($cart_articles) > 0)
-                                        <a href="#" wire:click.prevent='set_step_number' class="th-btn wc-forward" >Passer à la caisse</a>    
+                                        <a href="javascript:void(0)" wire:click.prevent='set_step_number' class="th-btn wc-forward" >Passer à la caisse</a>    
                                     @endif
                                 </p>
                             </div>
@@ -161,16 +161,16 @@
     
                                 @foreach ($cart_articles as $product => $number)
                                     <tr class="cart_item">
-                                        <td data-title="Product">
+                                        <td data-title="Produit">
                                             <a class="cart-productimage" href="shop-detailis.html"><img width="91" height="91" src="{{ asset('assets/img/product/' . (Product::find($product)->img ?? 'product_1_1.jpg')) }}" alt="Image"></a>
                                         </td>
-                                        <td data-title="Name">
+                                        <td data-title="Nom">
                                             <a class="cart-productname" href="shop-detailis.html">{{ Product::find($product)->name }}</a>
                                         </td>
-                                        <td data-title="Price">
+                                        <td data-title="Prix">
                                             <span class="amount"><bdi>{{ number_format(Product::find($product)->price, 0, ',', ' ') }}<span> CFA</span></bdi></span>
                                         </td>
-                                        <td data-title="Quantity">
+                                        <td data-title="Quantité">
                                             <div class="quantity">
                                                 <button  wire:click.prevent="removeProduct('{{  Product::find($product)->id }}')" class="quantity-minus qty-btn"><i class="far fa-minus"></i></button>
                                                 <input type="number" class="qty-input" value="{{ $number ?? 0 }}" min="1" max="99">
@@ -181,7 +181,7 @@
                                             <span class="amount"><bdi>{{ number_format(Product::find($product)->price * $number, 0, ',', ' ') }}<span>F CFA</span></bdi></span>
                                         </td>
                                         <td data-title="Remove">
-                                            <a href="#" class="remove"><i class="fal fa-trash-alt"></i></a>
+                                            <a wire:click.prevent="deleteProduct('{{ Product::find($product)->id }}')" wire:confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" href="javascript:void(0)" class="remove"><i class="fal fa-trash-alt"></i></a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -198,7 +198,7 @@
                                     <tr>
                                         <td>Total</td>
                                         <td data-title="Cart Subtotal">
-                                            <span class="amount"><bdi>{{ $amount }}<span>F CFA</span></bdi></span>
+                                            <span class="amount"><bdi>{{ number_format($amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
                                         </td>
                                     </tr>
                                     <tr class="shipping">
@@ -207,11 +207,11 @@
                                             <ul class="woocommerce-shipping-methods list-unstyled">
                                                 <li>
                                                     <input type="radio" id="free_shipping" name="shipping_method" class="shipping_method">
-                                                    <label for="free_shipping">Avec livraison</label>
+                                                    <label for="free_shipping">À livrer</label>
                                                 </li>
                                                 <li>
                                                     <input type="radio" id="flat_rate" name="shipping_method" class="shipping_method" checked="checked">
-                                                    <label for="flat_rate">Sans livraison</label>
+                                                    <label for="flat_rate">À retirer</label>
                                                 </li>
                                             </ul>
                                             {{-- <p class="woocommerce-shipping-destination">
@@ -254,14 +254,17 @@
                                     <tr class="order-total">
                                         <td>Total de la commande</td>
                                         <td data-title="Total">
-                                            <strong><span class="amount"><bdi>{{ $amount }}<span>F CFA</span></bdi></span></strong>
+                                            <strong><span class="amount"><bdi>{{ number_format($amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></strong>
                                         </td>
                                     </tr>
                                 </tfoot>
                             </table>
-                            <div class="wc-proceed-to-checkout mb-30">
-                                <div class="btn-group ">
+                            <div class="wc-proceed-to-checkout mb-30 d-flex align-items-center gap-2 flex-wrap">
+                                <div class="btn-group">
                                     <a href="checkout.html" class="th-btn">Procéder au paiement</a>
+                                </div>
+                                <div class="btn-group">
+                                    <a href="checkout.html" class="th-btn">Payer plus tard</a>
                                 </div>
                             </div>
                         </div>

@@ -75,6 +75,20 @@ class ProductsList extends Component
 
     }
 
+    public function deleteProduct(Product $product)
+    {
+        if (isset($this->cart_articles[$product->id])) {
+            unset($this->cart_articles[$product->id]);
+        }
+
+        $this->amount = 0;
+
+        foreach ($this->cart_articles as $product => $volume) {
+            $this->amount = $this->amount + Product::find($product)->price * $volume;
+        }
+        $this->dispatch("remove-article");
+    }
+
     public function set_step_number()
     {
         $this->step_number = 2;
