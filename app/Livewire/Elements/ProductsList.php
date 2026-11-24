@@ -20,7 +20,13 @@ class ProductsList extends Component
 {
     use WithPagination;
 
-    private const PHONE_RULE = 'regex:/^\+?[0-9 ]{8,20}$/';
+    // Any country, but the country code is mandatory (E.164: + then 8 to 15 digits),
+    // so WhatsApp can reach the customer wherever they are.
+    private const INTERNATIONAL_PHONE_RULE = 'regex:/^\+[1-9][0-9]{7,14}$/';
+
+    // Orange Money payer number: always a Burkina Faso number, 8 digits once +226 is removed.
+    private const BURKINA_PHONE_RULE = 'regex:/^[0-9]{8}$/';
+    private const BURKINA_COUNTRY_CODE = '+226';
 
     #[Url( as : 'q')]
     public ?string $search = null;
@@ -126,14 +132,22 @@ class ProductsList extends Component
 
     public function placeOrder(bool $payNow, CartService $carts): void
     {
+        $this->customer_whatsapp = $this->normalizePhone($this->customer_whatsapp);
+        $this->customer_phone = $this->customer_phone ? $this->normalizePhone($this->customer_phone) : null;
+
+        $international = __('Saisissez le numéro avec l\'indicatif du pays, par exemple +226 70 00 00 00 ou +33 6 12 34 56 78.');
+
         $data = $this->validate([
             'customer_name' => ['required', 'string', 'max:255'],
-            'customer_whatsapp' => ['required', self::PHONE_RULE],
-            'customer_phone' => ['nullable', self::PHONE_RULE],
+            'customer_whatsapp' => ['required', self::INTERNATIONAL_PHONE_RULE],
+            'customer_phone' => ['nullable', self::INTERNATIONAL_PHONE_RULE],
             'fulfillment' => ['required', Rule::enum(Fulfillment::class)],
             'delivery_address' => [Rule::requiredIf($this->fulfillment === Fulfillment::DELIVERY->value), 'nullable', 'string', 'max:1000'],
             'notes' => ['nullable', 'string', 'max:1000'],
-        ], [], [
+        ], [
+            'customer_whatsapp.regex' => $international,
+            'customer_phone.regex' => $international,
+        ], [
             'customer_name' => 'nom',
             'customer_whatsapp' => 'numéro WhatsApp',
             'customer_phone' => 'téléphone',
@@ -146,13 +160,13 @@ class ProductsList extends Component
             return;
         }
 
-        $data['customer_whatsapp'] = $this->normalizePhone($data['customer_whatsapp']);
-        $data['customer_phone'] = $data['customer_phone'] ? $this->normalizePhone($data['customer_phone']) : null;
-
         $order = $carts->checkout($cart, $data);
 
         $this->order_id = $order->id;
-        $this->payer_phone = $order->customer_whatsapp;
+        // Pre-fill only when the WhatsApp number is from Burkina Faso.
+        $this->payer_phone = str_starts_with($order->customer_whatsapp, self::BURKINA_COUNTRY_CODE)
+            ? $this->toBurkinaLocal($order->customer_whatsapp)
+            : '';
         $this->show_payment_form = $payNow;
         $this->step_number = 3;
         $this->cartChanged();
@@ -160,10 +174,14 @@ class ProductsList extends Component
 
     public function payOrder(): void
     {
+        $this->payer_phone = $this->toBurkinaLocal($this->payer_phone);
+
         $this->validate([
-            'payer_phone' => ['required', self::PHONE_RULE],
+            'payer_phone' => ['required', self::BURKINA_PHONE_RULE],
             'otp' => ['required', 'digits_between:4,8'],
-        ], [], [
+        ], [
+            'payer_phone.regex' => __('Le numéro Orange Money doit être un numéro burkinabè à 8 chiffres, par exemple 70 00 00 00.'),
+        ], [
             'payer_phone' => 'numéro Orange Money',
             'otp' => 'code OTP',
         ]);
@@ -174,7 +192,7 @@ class ProductsList extends Component
             return;
         }
 
-        $payment = $order->startPayment($this->normalizePhone($this->payer_phone));
+        $payment = $order->startPayment(self::BURKINA_COUNTRY_CODE . $this->payer_phone);
         $otp = $this->otp;
 
         // The OTP must not stay in the component state sent back to the browser.
@@ -194,8 +212,28 @@ class ProductsList extends Component
         $this->dispatch('cart-updated', count: $this->cart?->itemsCount() ?? 0);
     }
 
+    /**
+     * Strip spaces, dots, dashes and parentheses, and turn a leading 00 into +
+     * ("00 33 6 12…" → "+33612…").
+     */
     private function normalizePhone(string $phone): string
     {
-        return str_replace(' ', '', $phone);
+        $phone = preg_replace('/[\s.\-()]/', '', trim($phone));
+
+        return str_starts_with($phone, '00') ? '+' . substr($phone, 2) : $phone;
+    }
+
+    /**
+     * "+226 70 00 00 00", "0022670000000", "22670000000" or "70 00 00 00" → "70000000".
+     */
+    private function toBurkinaLocal(string $phone): string
+    {
+        $phone = $this->normalizePhone($phone);
+
+        if (str_starts_with($phone, self::BURKINA_COUNTRY_CODE)) {
+            return substr($phone, strlen(self::BURKINA_COUNTRY_CODE));
+        }
+
+        return strlen($phone) === 11 && str_starts_with($phone, '226') ? substr($phone, 3) : $phone;
     }
 }

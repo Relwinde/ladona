@@ -126,6 +126,35 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_whatsapp_number_from_any_country_is_accepted_and_normalized(): void
+    {
+        $this->carts()->add(Product::factory()->create());
+
+        Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Claire')
+            ->set('customer_whatsapp', '00 33 6.12-34-56-78')
+            ->set('fulfillment', 'pickup')
+            ->call('placeOrder', false)
+            ->assertHasNoErrors()
+            ->assertSet('step_number', 3);
+
+        $this->assertSame('+33612345678', Order::sole()->customer_whatsapp);
+    }
+
+    public function test_whatsapp_number_without_country_code_is_rejected(): void
+    {
+        $this->carts()->add(Product::factory()->create());
+
+        Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Awa')
+            ->set('customer_whatsapp', '70 00 00 00')
+            ->set('fulfillment', 'pickup')
+            ->call('placeOrder', true)
+            ->assertHasErrors(['customer_whatsapp' => 'regex']);
+
+        $this->assertSame(0, Order::count());
+    }
+
     public function test_livewire_place_order_then_pay_records_pending_payment_without_otp(): void
     {
         $product = Product::factory()->create(['price' => 1000]);
@@ -138,7 +167,8 @@ class CartCheckoutTest extends TestCase
             ->set('fulfillment', 'pickup')
             ->call('placeOrder', true)
             ->assertHasNoErrors()
-            ->assertSet('step_number', 3);
+            ->assertSet('step_number', 3)
+            ->assertSet('payer_phone', '70000000');
 
         $order = Order::sole();
         $this->assertSame('+22670000000', $order->customer_whatsapp);
@@ -156,6 +186,30 @@ class CartCheckoutTest extends TestCase
 
         $row = json_encode(DB::table('payments')->first());
         $this->assertStringNotContainsString('123456', $row);
+    }
+
+    public function test_orange_money_number_must_be_from_burkina_faso(): void
+    {
+        $this->carts()->add(Product::factory()->create());
+
+        $component = Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Claire')
+            ->set('customer_whatsapp', '+33612345678')
+            ->set('fulfillment', 'pickup')
+            ->call('placeOrder', true)
+            ->assertSet('payer_phone', '');
+
+        $component->set('payer_phone', '+33612345678')
+            ->set('otp', '123456')
+            ->call('payOrder')
+            ->assertHasErrors(['payer_phone' => 'regex']);
+        $this->assertSame(0, Payment::count());
+
+        $component->set('payer_phone', '00226 76 12 34 56')
+            ->set('otp', '123456')
+            ->call('payOrder')
+            ->assertHasNoErrors();
+        $this->assertSame('+22676123456', Payment::sole()->payer_phone);
     }
 
     public function test_successful_payment_marks_order_as_paid(): void

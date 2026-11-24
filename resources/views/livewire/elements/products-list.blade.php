@@ -202,13 +202,13 @@
                                 </div>
                                 <div class="form-group mb-3">
                                     <label for="customer_whatsapp">Numéro WhatsApp *</label>
-                                    <input wire:model="customer_whatsapp" id="customer_whatsapp" type="tel" class="form-control" placeholder="+226 70 00 00 00">
-                                    <small class="text-muted d-block">Nous vous contacterons sur WhatsApp pour le suivi de votre commande.</small>
+                                    <input wire:model="customer_whatsapp" id="customer_whatsapp" type="tel" class="form-control" placeholder="+226 70 00 00 00" autocomplete="tel">
+                                    <small class="text-muted d-block">Avec l'indicatif du pays (ex. +226, +225, +33). Nous vous contacterons sur WhatsApp pour le suivi de votre commande.</small>
                                     @error('customer_whatsapp') <small class="text-danger">{{ $message }}</small> @enderror
                                 </div>
                                 <div class="form-group mb-3">
                                     <label for="customer_phone">Autre numéro (si différent)</label>
-                                    <input wire:model="customer_phone" id="customer_phone" type="tel" class="form-control">
+                                    <input wire:model="customer_phone" id="customer_phone" type="tel" class="form-control" placeholder="Avec l'indicatif du pays">
                                     @error('customer_phone') <small class="text-danger">{{ $message }}</small> @enderror
                                 </div>
                                 @if ($fulfillment === 'delivery')
@@ -262,9 +262,6 @@
                             <div class="wc-proceed-to-checkout mb-30 d-flex align-items-center gap-2 flex-wrap">
                                 <div class="btn-group">
                                     <a href="javascript:void(0)" wire:click.prevent="placeOrder(true)" wire:loading.attr="disabled" class="th-btn">Procéder au paiement</a>
-                                </div>
-                                <div class="btn-group">
-                                    <a href="javascript:void(0)" wire:click.prevent="placeOrder(false)" wire:loading.attr="disabled" class="th-btn">Payer plus tard</a>
                                 </div>
                                 <div class="btn-group">
                                     <a href="javascript:void(0)" wire:click.prevent="$set('step_number', 1)" class="th-btn style2">Retour à la boutique</a>
@@ -330,8 +327,11 @@
                                     </ol>
                                     <form wire:submit="payOrder">
                                         <div class="form-group mb-3">
-                                            <label for="payer_phone">Numéro Orange Money *</label>
-                                            <input wire:model="payer_phone" id="payer_phone" type="tel" class="form-control">
+                                            <label for="payer_phone">Numéro Orange Money (Burkina Faso) *</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">+226</span>
+                                                <input wire:model="payer_phone" id="payer_phone" type="tel" inputmode="numeric" class="form-control" placeholder="70 00 00 00">
+                                            </div>
                                             @error('payer_phone') <small class="text-danger">{{ $message }}</small> @enderror
                                         </div>
                                         <div class="form-group mb-3">
