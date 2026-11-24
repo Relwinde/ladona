@@ -31,4 +31,9 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'orange_money' => [
+        // USSD code the customer dials to generate a payment OTP; {montant} is replaced by the order total.
+        'otp_ussd' => env('ORANGE_MONEY_OTP_USSD', '*144*4*6*{montant}#'),
+    ],
+
 ];

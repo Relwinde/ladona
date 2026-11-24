@@ -7,6 +7,7 @@ use App\Traits\Searchable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -58,5 +59,13 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getFullnameAttribute(): string {
         return $this->firstname . ' ' . $this->lastname;
+    }
+
+    public function carts(): HasMany {
+        return $this->hasMany(Cart::class);
+    }
+
+    public function orders(): HasMany {
+        return $this->hasMany(Order::class);
     }
 }
