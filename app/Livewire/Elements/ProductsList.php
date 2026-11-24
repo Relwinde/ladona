@@ -25,6 +25,18 @@ class ProductsList extends Component
 
     public int $step_number = 1;
 
+    use WithPagination;
+
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedCategory(): void
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
         $categories = Category::all();

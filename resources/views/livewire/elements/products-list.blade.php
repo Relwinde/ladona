@@ -6,7 +6,7 @@
 
     @switch($this->step_number)
         @case(1)
-            <div>
+            <div id="shop-products">
                 <div class="th-sort-bar">
                     <div class="row justify-content-between align-items-center">
                         <div class="col-md-auto">
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <div class="text-center">
-                    {{ $this->products->links('vendor.pagination.bootstrap-5') }}
+                    {{ $this->products->links('vendor.livewire.shop', ['scrollTo' => '#shop-products']) }}
                     {{-- <ul>
                         <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
                         <li><a href="blog.html">1</a></li>
@@ -73,7 +73,7 @@
                     @endforeach
                 </div>                
                 <div class="mt-4 text-center">
-                    {{ $this->products->links('vendor.pagination.bootstrap-5') }}
+                    {{ $this->products->links('vendor.livewire.shop', ['scrollTo' => '#shop-products']) }}
                     {{-- <ul>
                         <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
                         <li><a href="blog.html">1</a></li>
