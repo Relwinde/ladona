@@ -18,6 +18,7 @@ class Product extends Model
         'img',
         'category_id',
         'price',
+        'stock',
     ];
     
     public function category(): BelongsTo {

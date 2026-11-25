@@ -13,11 +13,13 @@ class ProductsTable extends DataTable
         'name'        => ['name' => 'Nom', 'sortable' => true],
         'category_id' => ['name' => 'Catégorie'],
         'price'       => ['name' => 'Prix', 'sortable' => true],
+        'stock'       => ['name' => 'Stock', 'sortable' => true],
         'created_at'  => ['name' => 'Ajouté le', 'sortable' => true],
         'actions'     => ['name' => 'Actions'],
     ];
 
     public array $searchAttrs = ['name'];
+    public array $withRelations = ['category'];
 
     public function render()
     {

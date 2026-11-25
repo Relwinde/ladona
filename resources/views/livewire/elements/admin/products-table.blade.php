@@ -16,6 +16,7 @@
             <td>{{ $product->name }}</td>
             <td>{{ $product->category?->name ?? '—' }}</td>
             <td>{{ number_format((float) $product->price, 0, ',', ' ') }} FCFA</td>
+            <td>{{ $product->stock }}</td>
             <td>{{ $product->created_at->format('d-m-Y') }}</td>
             <td>
                 <a href="{{ route('products.edit', $product) }}" class="mt-1 btn btn-sm btn-alt-info mr-2">

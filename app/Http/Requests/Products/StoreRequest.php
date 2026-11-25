@@ -24,6 +24,7 @@ class StoreRequest extends FormRequest
         return [
             'name'        => ['bail', 'required', 'string', 'max:255', 'unique:products,name'],
             'price'       => ['bail', 'required', 'numeric', 'min:0'],
+            'stock'       => ['bail', 'required', 'integer', 'min:0'],
             'category_id' => ['bail', 'required', 'integer', 'exists:categories,id'],
             'img'         => ['bail', 'required', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
         ];
