@@ -88,7 +88,7 @@ class ProductsList extends Component
         return Product::with('category')
             ->where('name', 'like', "%{$this->search}%")
             ->when($this->category !== 'all', fn($q) => $q->where('category_id', $this->category))
-            ->orderBy('name', 'ASC')->paginate(12);
+            ->orderBy('name', 'ASC')->paginate(24);
     }
 
     #[Computed]

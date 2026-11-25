@@ -41,11 +41,11 @@
                         <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
                     </ul> --}}
                 </div>
-                <div class="row">
-            
+                <div class="row g-3">
+
                     @foreach ($this->products as $product)
-                        <div class="col-xl-4 col-md-4 col-sm-4 col-6">
-                            <div class="th-product product-grid">
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="product-{{ $product->id }}">
+                            <div class="th-product product-grid product-compact">
                                 <div class="product-img">
                                     <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
                                     <div class="product-action style1">
