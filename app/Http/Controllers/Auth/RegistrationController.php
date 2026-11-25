@@ -1,8 +1,6 @@
 <?php
-
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -22,17 +20,18 @@ class RegistrationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'firstname' => ['required', 'string', 'max:255'],
-            'lastname' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'firstname' => ['bail', 'required', 'string', 'max:255'],
+            'lastname'  => ['bail', 'required', 'string', 'max:255'],
+            'email'     => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'phone'     => ['bail', 'required', 'string', 'min:8', 'max:30'],
+            'password'  => ['bail', 'required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
-            ...$request->only(['firstname', 'lastname', 'email']),
-            'role' => Role::CUSTOMER,
+             ...$request->only(['firstname', 'lastname', 'email']),
             'password' => Hash::make($request->input('password')),
         ]);
+        $user->assignRole('Client');
 
         Auth::login($user);
         $request->session()->regenerate();

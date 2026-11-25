@@ -1,14 +1,12 @@
 <?php
-
-namespace App\Http\Requests;
+namespace App\Http\Requests\Categories;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Override;
 
-class UpdateCategoryRequest extends FormRequest
+class StoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -26,19 +24,14 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('categories', 'name')->ignore($this->route('category')),
-            ],
+            'name' => ['required', 'string', 'max:255', 'unique:categories,name'],
         ];
     }
 
     #[Override]
     protected function failedValidation(Validator $validator)
     {
-        session()->flash('target_modal', 'update-form-modal-' . $this->route('category'));
+        session()->flash('target_modal', 'create-form-modal');
 
         return parent::failedValidation($validator);
     }

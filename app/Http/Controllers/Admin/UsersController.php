@@ -5,41 +5,39 @@ use App\Events\AccountCreated;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Users\StoreRequest;
 use App\Http\Requests\Users\UpdateRequest;
-use App\Models\User;
+use App\Models\{Role, User};
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class UsersController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    #[Middleware('permission:users.view')]
     public function index(): View
     {
-        return view('pages.admin.users');
+        $roles = Role::query()->orderBy('name')->get();
+        return view('pages.admin.users', compact('roles'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    #[Middleware('permission:users.store')]
     public function store(StoreRequest $request): RedirectResponse
     {
         $password = Str::password();
+        $inputs   = $request->safe()->except('role');
         $user     = User::create([
-             ...$request->validated(),
+             ...$inputs,
             'password' => Hash::make($password),
         ]);
 
+        $user->assignRole($request->safe()->input('role'));
         event(new AccountCreated($user, $password));
 
         return back()->with('success', __('messages.users.created'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    #[Middleware('permission:users.update')]
     public function update(UpdateRequest $request, string $id): RedirectResponse
     {
         $user = User::find($id);
@@ -48,20 +46,19 @@ class UsersController extends Controller
             return back()->with('error', __('messages.users.notFound'));
         }
 
-        $inputs = $request->validated();
+        $inputs = $request->safe()->except('role');
 
-        if ($user->email !== $request->input('email')) {
+        if ($user->email !== $request->safe()->input('email')) {
             $inputs['email_verified_at'] = null;
         }
 
         $user->update($inputs);
+        $user->syncRoles([$request->safe()->input('role')]);
 
         return back()->with('success', __('messages.users.updated'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    #[Middleware('permission:users.delete')]
     public function destroy(string $id): RedirectResponse
     {
         $user = User::find($id);

@@ -1,4 +1,3 @@
-@use('App\Enums\Role')
 @extends('layouts.admin')
 
 @section('meta')
@@ -43,7 +42,7 @@
             </div>
         @endif
 
-        @livewire('elements.admin.users-table')
+        @livewire('elements.admin.users-table', compact('roles'))
 
         <div class="modal" id="create-form-modal" tabindex="-1" role="dialog" aria-labelledby="create-form-modal"
             aria-hidden="true">
@@ -69,8 +68,8 @@
                                     </label>
                                     <select class="custom-select @error('role') is-invalid @enderror" id="role"
                                         name="role">
-                                        @foreach (Role::cases() as $role)
-                                            <option value="{{ $role->value }}">{{ $role->render() }}</option>
+                                        @foreach ($roles as $role)
+                                            <option value="{{ $role->id }}">{{ $role->name }}</option>
                                         @endforeach
                                     </select>
                                     @error('role')
@@ -109,7 +108,7 @@
                                 </div>
 
                                 <div class="form-group mb-4">
-                                    <label for="phone">Numéro de téléphone</label>
+                                    <label for="phone">Numéro de téléphone(WhatsApp)</label>
                                     <input type="tel" id="phone" name="phone"
                                         class="form-control @error('phone') is-invalid @enderror"
                                         value="{{ old('phone') }}" autocomplete="tel">

@@ -1,5 +1,5 @@
-@use('App\Enums\Role')
-@props(['user'])
+@use('App\Enums\BuiltInRole')
+@props(['user', 'roles'])
 
 <div class="modal" id="update-form-modal-{{ $user->id }}" tabindex="-1" role="dialog"
     aria-labelledby="update-form-modal-{{ $user->id }}" aria-hidden="true">
@@ -26,9 +26,9 @@
                             </label>
                             <select class="custom-select @error('role') is-invalid @enderror" id="role"
                                 name="role">
-                                @foreach (Role::cases() as $role)
-                                    <option value="{{ $role->value }}" @selected($user->role === $role)>
-                                        {{ $role->render() }}
+                                @foreach ($roles as $role)
+                                    <option value="{{ $role->name }}" @selected($user->roles->contains('id', $role->id))>
+                                        {{ $role->name }}
 									</option>
                                 @endforeach
                             </select>

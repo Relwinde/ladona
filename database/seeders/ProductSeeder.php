@@ -81,8 +81,9 @@ class ProductSeeder extends Seeder
 
         foreach ($products as $product) {
             Product::create([
-                ...$product,
-                'slug' => Str::slug($product['name']),
+                 ...$product,
+                'stock' => 10,
+                'slug'  => Str::slug($product['name']),
             ]);
         }
 

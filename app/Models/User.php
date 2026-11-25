@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\Role;
 use App\Traits\Searchable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -11,10 +10,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, HasUlids, Searchable;
+    use HasApiTokens, HasFactory, Notifiable, HasUlids, Searchable, HasRoles;
 
     /**
      * The attributes that are mass assignable.
@@ -26,7 +26,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'lastname',
         'email',
         'phone',
-        'role',
         'password',
     ];
 
@@ -46,7 +45,6 @@ class User extends Authenticatable implements MustVerifyEmail
      * @var array<string, string>
      */
     protected $casts = [
-        'role' => Role::class,
         'email_verified_at' => 'datetime',
     ];
 
@@ -54,7 +52,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * Return the authenticated user home page path
      */
     public function getHomePath(): string {
-        return $this->role === Role::ADMIN ? '/admin' : '/profile';
+        return $this->hasRole('Administrateur') ? '/admin' : '/profile';
     }
 
     public function getFullnameAttribute(): string {
