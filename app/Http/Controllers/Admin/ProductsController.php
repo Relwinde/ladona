@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
+
+use App\Http\Requests\Products\StoreRequest;
+use App\Http\Requests\Products\UpdateRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
@@ -30,11 +30,11 @@ class ProductsController extends Controller
     }
 
     #[Middleware('permission:products.store')]
-    public function store(StoreProductRequest $request): RedirectResponse
+    public function store(StoreRequest $request): RedirectResponse
     {
-        $inputs = $request->validated();
+        $inputs         = $request->validated();
         $inputs['slug'] = $this->uniqueSlug($inputs['name']);
-        $inputs['img'] = $this->storeImage($request->file('img'));
+        $inputs['img']  = $this->storeImage($request->file('img'));
 
         Product::create($inputs);
 
@@ -45,15 +45,15 @@ class ProductsController extends Controller
     public function edit(Product $product): View
     {
         return view('pages.admin.products.edit', [
-            'product' => $product,
+            'product'    => $product,
             'categories' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
     #[Middleware('permission:products.update')]
-    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    public function update(UpdateRequest $request, Product $product): RedirectResponse
     {
-        $inputs = $request->validated();
+        $inputs   = $request->validated();
         $oldImage = null;
 
         if ($product->name !== $inputs['name']) {
@@ -61,8 +61,8 @@ class ProductsController extends Controller
         }
 
         if ($request->hasFile('img')) {
-            $newImage = $this->storeImage($request->file('img'));
-            $oldImage = $product->img;
+            $newImage      = $this->storeImage($request->file('img'));
+            $oldImage      = $product->img;
             $inputs['img'] = $newImage;
         }
 
@@ -86,7 +86,7 @@ class ProductsController extends Controller
 
     private function uniqueSlug(string $name, ?Product $product = null): string
     {
-        $slug = Str::slug($name);
+        $slug  = Str::slug($name);
         $query = Product::query()->where('slug', $slug);
 
         if ($product) {

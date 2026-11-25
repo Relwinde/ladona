@@ -31,7 +31,7 @@ class UsersController extends Controller
             'password' => Hash::make($password),
         ]);
 
-        $user->assignRole($request->input('role'));
+        $user->assignRole($request->safe()->input('role'));
         event(new AccountCreated($user, $password));
 
         return back()->with('success', __('messages.users.created'));
@@ -48,12 +48,12 @@ class UsersController extends Controller
 
         $inputs = $request->safe()->except('role');
 
-        if ($user->email !== $request->input('email')) {
+        if ($user->email !== $request->safe()->input('email')) {
             $inputs['email_verified_at'] = null;
         }
 
         $user->update($inputs);
-        $user->syncRoles([$request->input('role')]);
+        $user->syncRoles([$request->safe()->input('role')]);
 
         return back()->with('success', __('messages.users.updated'));
     }

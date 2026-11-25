@@ -1,10 +1,10 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCategoryRequest;
-use App\Http\Requests\UpdateCategoryRequest;
+
+use App\Http\Requests\Categories\StoreRequest;
+use App\Http\Requests\Categories\UpdateRequest;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
@@ -19,7 +19,7 @@ class CategoriesController extends Controller
     }
 
     #[Middleware('permission:categories.store')]
-    public function store(StoreCategoryRequest $request): RedirectResponse
+    public function store(StoreRequest $request): RedirectResponse
     {
         Category::create($request->validated());
 
@@ -27,7 +27,7 @@ class CategoriesController extends Controller
     }
 
     #[Middleware('permission:categories.update')]
-    public function update(UpdateCategoryRequest $request, string $id): RedirectResponse
+    public function update(UpdateRequest $request, string $id): RedirectResponse
     {
         $category = Category::find($id);
 
