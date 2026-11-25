@@ -1,8 +1,7 @@
 <?php
-
 namespace App\Http\Controllers\Auth;
 
-use App\Enums\Role;
+use App\Enums\BuiltInRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
@@ -23,16 +22,16 @@ class RegistrationController extends Controller
     {
         $request->validate([
             'firstname' => ['required', 'string', 'max:255'],
-            'lastname' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'lastname'  => ['required', 'string', 'max:255'],
+            'email'     => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password'  => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
         $user = User::create([
-            ...$request->only(['firstname', 'lastname', 'email']),
-            'role' => Role::CUSTOMER,
+             ...$request->only(['firstname', 'lastname', 'email']),
             'password' => Hash::make($request->input('password')),
         ]);
+        $user->assignRole(BuiltInRole::CUSTOMER->value);
 
         Auth::login($user);
         $request->session()->regenerate();

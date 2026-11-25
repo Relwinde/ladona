@@ -3,14 +3,25 @@ namespace App\Livewire\Elements\Admin;
 
 use App\Livewire\Elements\Admin\DataTable;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Override;
 
 class UsersTable extends DataTable
 {
-    public string $model = User::class;
-    public string $path = '/admin/users';
+    public string $model        = User::class;
+    public string $path         = '/admin/users';
+    public array $withRelations = ['roles'];
+    public Collection $roles;
+
+    #[Override]
+    public function mount(Collection $roles): void
+    {
+        $this->$roles = $roles;
+        parent::mount($roles);
+    }
 
     public array $columns = [
-        'role'       => ['name' => 'Role'],
+        'roles'      => ['name' => 'Rôle'],
         'firstname'  => ['name' => 'Prénom', 'sortable' => true],
         'lastname'   => ['name' => 'Nom', 'sortable' => true],
         'email'      => ['name' => 'Email', 'sortable' => true],
@@ -20,7 +31,7 @@ class UsersTable extends DataTable
         'actions'    => ['name' => 'Actions'],
     ];
 
-    public array $searchAttrs = ['role', 'firstname', 'lastname', 'email'];
+    public array $searchAttrs = ['firstname', 'lastname', 'email'];
 
     public function render()
     {

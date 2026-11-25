@@ -50,6 +50,16 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="phone">Numéro WhatsApp *</label>
+                    <input type="tel" class="form-control @error('phone') is-invalid @enderror" id="phone"
+                        name="phone" value="{{ old('phone') }}" placeholder="+22670XXXXXX"
+                        autocomplete="phone" required>
+                    @error('phone')
+                        <p class="text-danger">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="form-group">
                     <label for="password">Mot de passe *</label>
                     <input type="password" class="form-control @error('password') is-invalid @enderror" id="password"
                         name="password" autocomplete="new-password" required>

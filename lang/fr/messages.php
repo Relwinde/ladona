@@ -33,4 +33,16 @@ return [
 		'updated' => 'Le produit a été modifié avec succès.',
 		'notFound' => 'Le produit n\'existe plus.',
 	],
+
+	'roles' => [
+		'created' => 'Le rôle a été enregistré avec succès.',
+		'deleted' => 'Le rôle a été supprimé avec succès.',
+		'updated' => 'Le rôle a été modifié avec succès.',
+		'notFound' => 'Le rôle n\'existe plus.',
+	],
+
+	'settings' => [
+		'updated' => 'Le paramètre a été modifié avec succès.',
+		'notFound' => 'Le paramètre n\'existe plus.',
+	],
 ];

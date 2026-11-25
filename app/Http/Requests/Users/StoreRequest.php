@@ -1,11 +1,9 @@
 <?php
 namespace App\Http\Requests\Users;
 
-use App\Enums\Role;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Override;
 
 class StoreRequest extends FormRequest
@@ -26,7 +24,7 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'role'      => ['required', Rule::enum(Role::class)],
+            'role'      => ['required', 'string', 'exists:roles,id'],
             'firstname' => ['required', 'string', 'max:255'],
             'lastname'  => ['required', 'string', 'max:255'],
             'email'     => ['required', 'string', 'email', 'unique:users,email', 'max:255'],

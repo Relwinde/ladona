@@ -1,4 +1,4 @@
-@use('App\Enums\Role')
+@use('Illuminate\Support\Facades\Request')
 
 <div class="sticky-wrapper">
     <!-- Main Menu Area -->
@@ -36,7 +36,7 @@
                                 </button>
 
                                 <ul class="dropdown-menu" aria-labelledby="user-dropdown">
-                                    @if (auth()->user()->role === Role::ADMIN)
+                                    @if (!auth()->user()->hasRole('Client'))
                                         <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}">Ouvrir le tableau de bord</a></li>
                                     @else
                                         <li><a class="dropdown-item" href="{{ route('profile.view') }}">Consulter mon profil</a></li>
@@ -49,8 +49,10 @@
                                 </ul>
                             </div>
                         @endauth
-                        @livewire('elements.shoping-cart-icon')
-                        {{-- <a href="" class="icon-btn sideMenuToggler"><i class="fa-light fa-grid"></i></a> --}}
+                        
+                        @if (Request::routeIs('shop'))
+                            @livewire('elements.shoping-cart-icon')
+                        @endif
 
                         <a href="/shop" class="th-btn style3"><i class="fa-light fa-cart-shopping"></i> Visitez notre
                             store<i class="fa-regular fa-arrow-right ms-2"></i></a>

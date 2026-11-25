@@ -22,7 +22,7 @@
                             <i class="fa fa-exclamation"></i>
                         </div>
                         <div class="text-center">
-                            <h3 class="h-3">Supprimer « {{ $user->name }} » ?</h3>
+                            <h3 class="h-3">Supprimer « {{ $user->fullname }} » ?</h3>
                             <p>Cette action est irréversible, êtes-vous sûr de vouloir poursuivre?</p>
                         </div>
                     </div>
