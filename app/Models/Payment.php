@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Services\OrangeMoney\OrangeMoneyResult;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -75,10 +76,34 @@ class Payment extends Model
         $this->order->markAsPaid();
     }
 
-    public function markAsFailed(?string $code = null, ?string $message = null, ?array $payload = null): void
+    /**
+     * Apply an Orange Money answer. A pending result only records what the
+     * provider said; the payment stays pending until confirmed.
+     */
+    public function applyResult(OrangeMoneyResult $result): void
+    {
+        match ($result->status) {
+            PaymentStatus::SUCCESS => $this->markAsSuccessful($result->reference ?? $this->provider_reference, $result->code, $result->message, $result->payload),
+            PaymentStatus::FAILED => $this->markAsFailed($result->code, $result->message, $result->payload, $result->reference),
+            PaymentStatus::PENDING => $this->update([
+                'provider_reference' => $result->reference ?? $this->provider_reference,
+                'provider_code' => $result->code,
+                'provider_message' => $result->message,
+                'payload' => $result->payload ?? $this->payload,
+            ]),
+        };
+    }
+
+    public function isPending(): bool
+    {
+        return $this->status === PaymentStatus::PENDING;
+    }
+
+    public function markAsFailed(?string $code = null, ?string $message = null, ?array $payload = null, ?string $providerReference = null): void
     {
         $this->update([
             'status' => PaymentStatus::FAILED,
+            'provider_reference' => $providerReference ?? $this->provider_reference,
             'provider_code' => $code,
             'provider_message' => $message,
             'payload' => $payload,

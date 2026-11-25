@@ -34,6 +34,29 @@ return [
     'orange_money' => [
         // USSD code the customer dials to generate a payment OTP; {montant} is replaced by the order total.
         'otp_ussd' => env('ORANGE_MONEY_OTP_USSD', '*144*4*6*{montant}#'),
+
+        'base_url' => env('ORANGE_MONEY_BASE_URL', 'https://api-connect.orange.bf'),
+        'timeout' => (int) env('ORANGE_MONEY_TIMEOUT', 45),
+
+        // OAuth 2.0 client credentials (POST /auth/v2)
+        'client_id' => env('ORANGE_MONEY_CLIENT_ID'),
+        'client_secret' => env('ORANGE_MONEY_CLIENT_SECRET'),
+
+        // Project API key, sent only if both values are set (header name to confirm with Orange).
+        'api_key' => env('ORANGE_MONEY_API_KEY'),
+        'api_key_header' => env('ORANGE_MONEY_API_KEY_HEADER'),
+
+        // Merchant account (body of /gate/v1/api/payment/otp)
+        'organization_id' => env('ORANGE_MONEY_ORGANIZATION_ID'),
+        'merchant_msisdn' => env('ORANGE_MONEY_MERCHANT_MSISDN'),
+        'api_username' => env('ORANGE_MONEY_API_USERNAME'),
+        'api_password' => env('ORANGE_MONEY_API_PASSWORD'),
+
+        // The documentation doesn't list the response statuses yet. Only these values
+        // (case-insensitive) mark a payment as paid or failed; anything else stays pending
+        // and is checked again with the enquiry endpoint.
+        'success_statuses' => array_filter(explode(',', env('ORANGE_MONEY_SUCCESS_STATUSES', 'SUCCESS,SUCCESSFUL,SUCCEEDED,COMPLETED,DONE,APPROVED'))),
+        'failed_statuses' => array_filter(explode(',', env('ORANGE_MONEY_FAILED_STATUSES', 'FAILED,FAILURE,REJECTED,DECLINED,CANCELLED,CANCELED,EXPIRED,ERROR'))),
     ],
 
 ];

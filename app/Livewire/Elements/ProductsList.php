@@ -2,11 +2,14 @@
 namespace App\Livewire\Elements;
 
 use App\Enums\Fulfillment;
+use App\Enums\PaymentStatus;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\OrangeMoney\OrangeMoneyPayments;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -48,7 +51,7 @@ class ProductsList extends Component
     public ?string $order_id = null;
     public string $payer_phone = '';
     public string $otp = '';
-    public ?string $payment_message = null;
+    public ?string $payment_error = null;
     public bool $show_payment_form = true;
 
     public function mount(): void
@@ -75,6 +78,7 @@ class ProductsList extends Component
         return view('livewire.elements.products-list', [
             'categories' => $categories,
             'fulfillments' => Fulfillment::cases(),
+            'payments_available' => app(OrangeMoneyPayments::class)->isAvailable(),
         ]);
     }
 
@@ -172,7 +176,7 @@ class ProductsList extends Component
         $this->cartChanged();
     }
 
-    public function payOrder(): void
+    public function payOrder(OrangeMoneyPayments $payments): void
     {
         $this->payer_phone = $this->toBurkinaLocal($this->payer_phone);
 
@@ -186,24 +190,45 @@ class ProductsList extends Component
             'otp' => 'code OTP',
         ]);
 
+        $otp = $this->otp;
+        // The OTP must not stay in the component state sent back to the browser.
+        $this->reset('otp', 'payment_error');
+
         $order = $this->order;
-        if (! $order || $order->isPaid()) {
-            $this->reset('otp');
+        if (! $order || $order->isPaid() || ! $payments->isAvailable()) {
             return;
         }
 
-        $payment = $order->startPayment(self::BURKINA_COUNTRY_CODE . $this->payer_phone);
-        $otp = $this->otp;
+        $payment = $payments->pay($order, self::BURKINA_COUNTRY_CODE . $this->payer_phone, $otp);
+        unset($otp, $this->order, $this->pendingPayment);
 
-        // The OTP must not stay in the component state sent back to the browser.
-        $this->reset('otp');
+        if ($payment?->status === PaymentStatus::FAILED) {
+            $this->payment_error = $payment->provider_message
+                ? __('Le paiement a échoué : :message', ['message' => $payment->provider_message])
+                : __('Le paiement a échoué. Vérifiez votre code OTP et votre solde, puis réessayez avec un nouveau code.');
+        }
+    }
 
-        // TODO: send the payment to Orange Money with the OTP, then call
-        // $payment->markAsSuccessful(...) or $payment->markAsFailed(...) with the response.
-        unset($otp);
+    public function checkPayment(OrangeMoneyPayments $payments): void
+    {
+        if ($order = $this->order) {
+            $payments->hasUnconfirmedPayment($order);
+        }
 
-        $this->payment_message = __('Votre paiement est en cours de traitement.');
-        unset($this->order);
+        unset($this->order, $this->pendingPayment);
+    }
+
+    /**
+     * Latest unconfirmed attempt that still blocks a new payment.
+     */
+    #[Computed]
+    public function pendingPayment(): ?Payment
+    {
+        return $this->order?->payments
+            ->where('status', PaymentStatus::PENDING)
+            ->where('created_at', '>=', now()->subMinutes(OrangeMoneyPayments::BLOCKING_MINUTES))
+            ->sortByDesc('created_at')
+            ->first();
     }
 
     private function cartChanged(): void

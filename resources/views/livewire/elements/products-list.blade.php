@@ -315,12 +315,24 @@
                                 <h2 class="h4 summary-title">Paiement Orange Money</h2>
                                 @if ($order->isPaid())
                                     <div class="woocommerce-message">Commande payée. Merci !</div>
-                                @elseif ($payment_message)
-                                    <div class="woocommerce-message">{{ $payment_message }}</div>
+                                @elseif ($this->pendingPayment)
+                                    <div class="woocommerce-message">
+                                        Votre paiement est en attente de confirmation par Orange Money.
+                                        Ne refaites pas de paiement : vérifiez son statut dans quelques instants.
+                                    </div>
+                                    <button type="button" wire:click="checkPayment" wire:loading.attr="disabled" class="th-btn">
+                                        <span wire:loading.remove wire:target="checkPayment">Vérifier le paiement</span>
+                                        <span wire:loading wire:target="checkPayment">Vérification…</span>
+                                    </button>
                                 @elseif (! $show_payment_form)
                                     <p>Vous avez choisi de payer plus tard. Vous pouvez aussi payer maintenant avec Orange Money.</p>
                                     <a href="javascript:void(0)" wire:click.prevent="$set('show_payment_form', true)" class="th-btn">Payer maintenant</a>
+                                @elseif (! $payments_available)
+                                    <p>Le paiement Orange Money en ligne n'est pas encore disponible. Nous vous contacterons sur WhatsApp pour le règlement.</p>
                                 @else
+                                    @if ($payment_error)
+                                        <div class="alert alert-danger">{{ $payment_error }}</div>
+                                    @endif
                                     <ol class="mb-3">
                                         <li>Sur votre téléphone Orange, composez <strong>{{ str_replace('{montant}', $order->total, config('services.orange_money.otp_ussd')) }}</strong> pour générer votre code OTP.</li>
                                         <li>Saisissez ci-dessous votre numéro Orange Money et le code OTP reçu.</li>
@@ -339,8 +351,9 @@
                                             <input wire:model="otp" id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control">
                                             @error('otp') <small class="text-danger">{{ $message }}</small> @enderror
                                         </div>
-                                        <button type="submit" class="th-btn" wire:loading.attr="disabled">
-                                            Payer {{ number_format($order->total, 0, ',', ' ') }} FCFA
+                                        <button type="submit" class="th-btn" wire:loading.attr="disabled" wire:target="payOrder">
+                                            <span wire:loading.remove wire:target="payOrder">Payer {{ number_format($order->total, 0, ',', ' ') }} FCFA</span>
+                                            <span wire:loading wire:target="payOrder">Paiement en cours…</span>
                                         </button>
                                     </form>
                                 @endif
