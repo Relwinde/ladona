@@ -102,6 +102,17 @@ class Order extends Model
         ]);
     }
 
+    /**
+     * The payment that settled the order, with the references shown to the customer.
+     */
+    public function successfulPayment(): ?Payment
+    {
+        return $this->payments
+            ->where('status', PaymentStatus::SUCCESS)
+            ->sortByDesc('paid_at')
+            ->first();
+    }
+
     public function isPaid(): bool
     {
         return $this->paid_at !== null;

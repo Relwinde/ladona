@@ -322,6 +322,37 @@
                                 <h2 class="h4 summary-title">Paiement Orange Money</h2>
                                 @if ($order->isPaid())
                                     <div class="woocommerce-message">Commande payée. Merci !</div>
+                                    @if ($paid = $order->successfulPayment())
+                                        <table class="cart_totals">
+                                            <tbody>
+                                                <tr>
+                                                    <td>Référence commande</td>
+                                                    <td><code style="user-select: all;">{{ $order->reference }}</code></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Référence transaction</td>
+                                                    <td><code style="user-select: all;">{{ $paid->transaction_id }}</code></td>
+                                                </tr>
+                                                @if ($paid->provider_reference)
+                                                    <tr>
+                                                        <td>Référence Orange Money</td>
+                                                        <td><code style="user-select: all;">{{ $paid->provider_reference }}</code></td>
+                                                    </tr>
+                                                @endif
+                                                <tr>
+                                                    <td>Montant</td>
+                                                    <td><span class="amount"><bdi>{{ number_format($paid->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
+                                                </tr>
+                                                @if ($paid->paid_at)
+                                                    <tr>
+                                                        <td>Payé le</td>
+                                                        <td>{{ $paid->paid_at->format('d/m/Y H:i') }}</td>
+                                                    </tr>
+                                                @endif
+                                            </tbody>
+                                        </table>
+                                        <p class="small text-muted">Conservez ces références : elles vous seront demandées en cas de réclamation.</p>
+                                    @endif
                                 @elseif ($this->pendingPayment)
                                     <div class="woocommerce-message">
                                         Votre paiement est en attente de confirmation par Orange Money.
