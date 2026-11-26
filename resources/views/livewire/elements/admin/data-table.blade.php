@@ -1,5 +1,7 @@
 <div class="block block-rounded" style="overflow-x: hidden;">
     <div class="block-content block-content-full">
+        @yield('alerts')
+
         <div class="row">
             <div class="col-sm-12 d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
                 <div class="input-group datatable-search">
@@ -55,4 +57,6 @@
             </div>
         </div>
     </div>
+
+    @yield('modals')
 </div>

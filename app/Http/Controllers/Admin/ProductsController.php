@@ -7,9 +7,11 @@ use App\Http\Requests\Products\StoreRequest;
 use App\Http\Requests\Products\UpdateRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -21,6 +23,12 @@ class ProductsController extends Controller
         return view('pages.admin.products.index');
     }
 
+    #[Middleware('permission:products.view')]
+    public function stock(Product $product): View
+    {
+        return view('pages.admin.products.stock', ['product' => $product]);
+    }
+
     #[Middleware('permission:products.store')]
     public function create(): View
     {
@@ -30,13 +38,18 @@ class ProductsController extends Controller
     }
 
     #[Middleware('permission:products.store')]
-    public function store(StoreRequest $request): RedirectResponse
+    public function store(StoreRequest $request, StockService $stock): RedirectResponse
     {
         $inputs         = $request->validated();
         $inputs['slug'] = $this->uniqueSlug($inputs['name']);
         $inputs['img']  = $this->storeImage($request->file('img'));
+        $initialStock   = (int) $inputs['stock'];
+        unset($inputs['stock']);
 
-        Product::create($inputs);
+        DB::transaction(function () use ($inputs, $initialStock, $stock) {
+            $product = Product::create($inputs);
+            $stock->initialize($product, $initialStock, auth()->user());
+        });
 
         return to_route('products.index')->with('success', __('messages.products.created'));
     }

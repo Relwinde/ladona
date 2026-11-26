@@ -6,16 +6,20 @@ use App\Enums\Fulfillment;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Services\StockService;
+use App\Traits\Searchable;
+use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class Order extends Model
 {
-    use HasFactory, HasUlids;
+    use HasFactory, HasUlids, Searchable;
 
     protected $fillable = [
         'reference',
@@ -124,9 +128,57 @@ class Order extends Model
             return;
         }
 
-        $this->update([
-            'status' => OrderStatus::PAID,
-            'paid_at' => now(),
+        DB::transaction(function () {
+            $this->update([
+                'status' => OrderStatus::PAID,
+                'paid_at' => now(),
+            ]);
+
+            // The ordered units leave the stock as soon as the order is paid.
+            app(StockService::class)->reserveForOrder($this);
+        });
+    }
+
+    public function stockMovements(): HasMany
+    {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    /**
+     * Move the order along the admin workflow (see OrderStatus::nextStatuses()).
+     */
+    public function transitionTo(OrderStatus $status): void
+    {
+        if (! $this->status->canTransitionTo($status)) {
+            throw new DomainException(__('La commande :reference ne peut pas passer de « :from » à « :to ».', [
+                'reference' => $this->reference,
+                'from' => $this->status->render(),
+                'to' => $status->render(),
+            ]));
+        }
+
+        DB::transaction(function () use ($status) {
+            $this->update(['status' => $status]);
+
+            // Give back the units reserved at payment (does nothing for an unpaid order).
+            if ($status === OrderStatus::CANCELLED) {
+                app(StockService::class)->releaseForOrder($this);
+            }
+        });
+    }
+
+    /**
+     * wa.me link to the customer's WhatsApp, with the order reference pre-filled.
+     * The number is stored in international format (+226...), wa.me wants digits only.
+     */
+    public function whatsappUrl(): string
+    {
+        $number = preg_replace('/\D/', '', (string) $this->customer_whatsapp);
+        $text = __('Bonjour :name, concernant votre commande La Dona :reference.', [
+            'name' => $this->customer_name,
+            'reference' => $this->reference,
         ]);
+
+        return 'https://wa.me/' . $number . '?text=' . rawurlencode($text);
     }
 }

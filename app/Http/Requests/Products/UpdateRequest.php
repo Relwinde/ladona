@@ -30,9 +30,18 @@ class UpdateRequest extends FormRequest
                 Rule::unique('products', 'name')->ignore($this->product),
             ],
             'price'       => ['bail', 'required', 'numeric', 'min:0'],
-            'stock'       => ['bail', 'required', 'integer', 'min:0'],
             'category_id' => ['bail', 'required', 'integer', 'exists:categories,id'],
-            'img'         => ['bail', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096'],
+            'img'         => ['bail', 'nullable', 'image', 'mimes:jpg,jpeg,png,gif,webp', 'max:4096', 'dimensions:ratio=1/1'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'img.dimensions' => 'L’image doit être carrée : recadrez-la avant l’envoi.',
         ];
     }
 }
