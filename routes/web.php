@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CategoriesController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UsersController;
@@ -29,7 +30,9 @@ Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(func
     Route::resource('users', UsersController::class)->except(['create', 'show', 'edit']);
     Route::resource('categories', CategoriesController::class)->except(['create', 'show', 'edit']);
     Route::resource('products', ProductsController::class)->except(['show']);
+    Route::get('/products/{product}/stock', [ProductsController::class, 'stock'])->name('products.stock');
     Route::resource('roles', RoleController::class)->except(['create', 'show', 'edit']);
+    Route::resource('orders', OrdersController::class)->only(['index']);
 });
 
 require __DIR__ . '/auth.php';

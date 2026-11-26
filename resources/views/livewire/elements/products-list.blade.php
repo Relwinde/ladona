@@ -49,8 +49,13 @@
                             <div class="th-product product-grid product-compact">
                                 <div class="product-img">
                                     <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
+                                    @if ($product->isOutOfStock())
+                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">Rupture</span>
+                                    @endif
                                     <div class="product-action style1">
-                                        <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                                        @unless ($product->isOutOfStock())
+                                            <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                                        @endunless
                                         {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
             
                                         <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
@@ -153,6 +158,9 @@
                     <div class="woocommerce-notices-wrapper">
                         <div class="woocommerce-message">Votre commande :</div>
                     </div>
+                    @error('cart')
+                        <div class="alert alert-danger">{{ $message }}</div>
+                    @enderror
                     <form action="#" class="woocommerce-cart-form">
                         <table class="cart_table">
                             <thead>
@@ -182,7 +190,7 @@
                                             <div class="quantity">
                                                 <button wire:click.prevent="removeProduct('{{ $item->product_id }}')" class="quantity-minus qty-btn"><i class="far fa-minus"></i></button>
                                                 <input type="number" class="qty-input" value="{{ $item->quantity }}" min="1" max="99" readonly>
-                                                <button wire:click.prevent="addProduct('{{ $item->product_id }}')" class="quantity-plus qty-btn"><i class="far fa-plus"></i></button>
+                                                <button wire:click.prevent="addProduct('{{ $item->product_id }}')" class="quantity-plus qty-btn" @disabled($item->quantity >= $item->product->stock)><i class="far fa-plus"></i></button>
                                             </div>
                                         </td>
                                         <td data-title="Total">

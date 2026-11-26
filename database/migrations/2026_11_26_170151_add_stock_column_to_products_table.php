@@ -11,6 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // The column is already in create_products_table on fresh databases.
+        if (Schema::hasColumn('products', 'stock')) {
+            return;
+        }
+
         Schema::table('products', function (Blueprint $table) {
             $table->integer('stock')->default(0)->after('price');
         });

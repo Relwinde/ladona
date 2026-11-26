@@ -3,6 +3,7 @@ namespace App\Livewire\Elements;
 
 use App\Enums\Fulfillment;
 use App\Enums\PaymentStatus;
+use App\Exceptions\InsufficientStockException;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
@@ -10,6 +11,7 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\OrangeMoney\OrangeMoneyPayments;
+use App\Services\StockService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -172,7 +174,12 @@ class ProductsList extends Component
             return;
         }
 
-        $order = $carts->checkout($cart, $data);
+        try {
+            $order = $carts->checkout($cart, $data);
+        } catch (InsufficientStockException $e) {
+            $this->addError('cart', $e->getMessage());
+            return;
+        }
 
         $this->order_id = $order->id;
         // Pre-fill only when the WhatsApp number is from Burkina Faso.
@@ -184,7 +191,7 @@ class ProductsList extends Component
         $this->cartChanged();
     }
 
-    public function payOrder(OrangeMoneyPayments $payments): void
+    public function payOrder(OrangeMoneyPayments $payments, StockService $stock): void
     {
         $this->payer_phone = $this->toBurkinaLocal($this->payer_phone);
 
@@ -204,6 +211,13 @@ class ProductsList extends Component
 
         $order = $this->order;
         if (! $order || $order->isPaid() || ! $payments->isAvailable()) {
+            return;
+        }
+
+        // Checked before the debit: once Orange has charged the customer, the order can't be refused.
+        if ($shortages = $stock->orderShortages($order)) {
+            $this->payment_error = (new InsufficientStockException($shortages))->getMessage()
+                . ' ' . __('Aucun montant n\'a été débité. Contactez-nous sur WhatsApp pour modifier votre commande.');
             return;
         }
 

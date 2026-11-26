@@ -26,6 +26,7 @@ class ProductFactory extends Factory
             'img' => Str::slug($name) . '.jpg',
             'category_id' => Category::factory(),
             'price' => fake()->numberBetween(5, 200) * 100,
+            'stock' => 100,
         ];
     }
 }

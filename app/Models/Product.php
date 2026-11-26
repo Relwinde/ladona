@@ -19,7 +19,7 @@ class Product extends Model
         'img',
         'category_id',
         'price',
-        'stock',
+        // No 'stock': it only changes through App\Services\StockService, which keeps the history.
     ];
     
     public function category(): BelongsTo {
@@ -28,6 +28,17 @@ class Product extends Model
 
     public function cartItems(): HasMany {
         return $this->hasMany(CartItem::class);
+    }
+
+    /**
+     * History of the stock. Change the stock through App\Services\StockService only.
+     */
+    public function stockMovements(): HasMany {
+        return $this->hasMany(StockMovement::class);
+    }
+
+    public function isOutOfStock(): bool {
+        return $this->stock <= 0;
     }
 
 }

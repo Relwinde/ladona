@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\CartStatus;
 use App\Enums\Fulfillment;
+use App\Exceptions\InsufficientStockException;
 use App\Models\Cart;
 use App\Models\CartItem;
 use App\Models\Order;
@@ -23,6 +24,8 @@ class CartService
 {
     public const SESSION_KEY = 'cart_id';
 
+    public function __construct(private readonly StockService $stock) {}
+
     /**
      * The visitor's active cart, or null if they don't have one yet.
      */
@@ -39,9 +42,17 @@ class CartService
         return $this->resolve(create: true);
     }
 
+    /**
+     * Add one unit, unless the cart already holds all the units in stock.
+     */
     public function add(Product $product): Cart
     {
         $cart = $this->current();
+
+        $inCart = (int) $cart->items()->where('product_id', $product->id)->value('quantity');
+        if ($inCart >= $product->stock) {
+            return $cart->load('items.product');
+        }
 
         $item = $cart->items()->firstOrCreate(['product_id' => $product->id], ['quantity' => 0]);
         $item->increment('quantity');
@@ -82,6 +93,16 @@ class CartService
 
         if ($items->isEmpty()) {
             throw new RuntimeException('Cannot checkout an empty cart.');
+        }
+
+        $shortages = $this->stock->shortages($items->map(fn (CartItem $item) => [
+            'product_id' => $item->product_id,
+            'quantity' => $item->quantity,
+            'name' => $item->product->name,
+        ]));
+
+        if ($shortages) {
+            throw new InsufficientStockException($shortages);
         }
 
         $order = DB::transaction(function () use ($cart, $items, $customer) {
