@@ -9,11 +9,11 @@ class CategoriesTable extends DataTable
     public string $path  = '/admin/categories';
 
     public array $columns = [
-        'name'          => ['name' => 'Nom', 'sortable' => true],
+        'name'           => ['name' => 'Nom', 'sortable' => true],
         'products_count' => ['name' => 'Total produits'],
-        'created_at'    => ['name' => 'Ajoutée le', 'sortable' => true],
-        'updated_at'    => ['name' => 'Mise à jour', 'sortable' => true],
-        'actions'       => ['name' => 'Actions'],
+        'created_at'     => ['name' => 'Ajoutée le', 'sortable' => true],
+        'updated_at'     => ['name' => 'Mise à jour', 'sortable' => true],
+        'actions'        => ['name' => 'Actions'],
     ];
 
     public array $withCounts = ['products'];

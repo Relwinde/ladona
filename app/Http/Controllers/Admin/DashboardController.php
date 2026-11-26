@@ -1,8 +1,6 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
@@ -20,12 +18,13 @@ class DashboardController extends Controller
         $counts = $this->getInstancesCounts();
         return view('pages.admin.dashboard', $counts);
     }
-    
-    private function getInstancesCounts(): array {
-        $customersCount = User::where('role', Role::CUSTOMER)->count();
+
+    private function getInstancesCounts(): array
+    {
+        $customersCount  = User::whereRelation('roles', 'name', 'Administrateur')->count();
         $categoriesCount = Category::count();
-        $productsCount = Product::count();
-        
+        $productsCount   = Product::count();
+
         return compact(
             'customersCount',
             'categoriesCount',

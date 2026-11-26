@@ -62,6 +62,13 @@
                         <span class="nav-main-link-name">Catégories</span>
                     </a>
                  </li>
+
+                 <li class="nav-main-item">
+                    <a @class(['nav-main-link', 'active' => Request::routeIs('roles.*')]) href="{{ route('roles.index') }}">
+                        <i class="nav-main-link-icon si si-lock"></i>
+                        <span class="nav-main-link-name">Rôles &amp; permissions</span>
+                    </a>
+                 </li>
              </ul>
          </div>
          <!-- END Side Navigation -->

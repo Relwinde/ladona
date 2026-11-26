@@ -2,6 +2,7 @@
 namespace App\Livewire\Elements\Admin;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Number;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
@@ -31,6 +32,11 @@ class DataTable extends Component
     public array $withCounts = [];
 
     /**
+     * Array listing the relations to return when querying
+     */
+    public array $withRelations = [];
+
+    /**
      * @var array<int, string>
      */
     public array $searchAttrs = [];
@@ -39,7 +45,7 @@ class DataTable extends Component
      * The datatable parent page url path
      */
     public string $path = '/';
-    
+
     #[Url( as : 'q')]
     public ?string $search = null;
 
@@ -52,9 +58,9 @@ class DataTable extends Component
     #[Url]
     public int $length = 10;
 
-    public function mount(): void
+    public function mount(Collection $_): void
     {
-        if (! in_array($this->sortOrder, ['asc', 'desc'])) {
+        if (!in_array($this->sortOrder, ['asc', 'desc'])) {
             $this->sortOrder = 'asc';
         }
 
@@ -86,6 +92,7 @@ class DataTable extends Component
     {
         return $this->model::query()
             ->when($this->search, fn($q) => $q->search($this->search, $this->searchAttrs))
+            ->when(!empty($this->withRelations), fn($q) => $q->with($this->withRelations))
             ->when(!empty($this->withCounts), fn($q) => $q->withCount($this->withCounts))
             ->orderBy($this->sortBy, $this->sortOrder)
             ->paginate($this->length)

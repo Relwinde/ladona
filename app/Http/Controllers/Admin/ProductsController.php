@@ -1,24 +1,27 @@
 <?php
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreProductRequest;
-use App\Http\Requests\UpdateProductRequest;
+
+use App\Http\Requests\Products\StoreRequest;
+use App\Http\Requests\Products\UpdateRequest;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ProductsController extends Controller
 {
+    #[Middleware('permission:products.view')]
     public function index(): View
     {
         return view('pages.admin.products.index');
     }
 
+    #[Middleware('permission:products.store')]
     public function create(): View
     {
         return view('pages.admin.products.create', [
@@ -26,28 +29,31 @@ class ProductsController extends Controller
         ]);
     }
 
-    public function store(StoreProductRequest $request): RedirectResponse
+    #[Middleware('permission:products.store')]
+    public function store(StoreRequest $request): RedirectResponse
     {
-        $inputs = $request->validated();
+        $inputs         = $request->validated();
         $inputs['slug'] = $this->uniqueSlug($inputs['name']);
-        $inputs['img'] = $this->storeImage($request->file('img'));
+        $inputs['img']  = $this->storeImage($request->file('img'));
 
         Product::create($inputs);
 
         return to_route('products.index')->with('success', __('messages.products.created'));
     }
 
+    #[Middleware('permission:products.update')]
     public function edit(Product $product): View
     {
         return view('pages.admin.products.edit', [
-            'product' => $product,
+            'product'    => $product,
             'categories' => Category::query()->orderBy('name')->get(),
         ]);
     }
 
-    public function update(UpdateProductRequest $request, Product $product): RedirectResponse
+    #[Middleware('permission:products.update')]
+    public function update(UpdateRequest $request, Product $product): RedirectResponse
     {
-        $inputs = $request->validated();
+        $inputs   = $request->validated();
         $oldImage = null;
 
         if ($product->name !== $inputs['name']) {
@@ -55,8 +61,8 @@ class ProductsController extends Controller
         }
 
         if ($request->hasFile('img')) {
-            $newImage = $this->storeImage($request->file('img'));
-            $oldImage = $product->img;
+            $newImage      = $this->storeImage($request->file('img'));
+            $oldImage      = $product->img;
             $inputs['img'] = $newImage;
         }
 
@@ -68,6 +74,7 @@ class ProductsController extends Controller
         return to_route('products.index')->with('success', __('messages.products.updated'));
     }
 
+    #[Middleware('permission:products.delete')]
     public function destroy(Product $product): RedirectResponse
     {
         $image = $product->img;
@@ -79,7 +86,7 @@ class ProductsController extends Controller
 
     private function uniqueSlug(string $name, ?Product $product = null): string
     {
-        $slug = Str::slug($name);
+        $slug  = Str::slug($name);
         $query = Product::query()->where('slug', $slug);
 
         if ($product) {

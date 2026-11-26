@@ -32,7 +32,19 @@
                 <input type="number" id="price" name="price" min="0" step="1" required
                     class="form-control @error('price') is-invalid @enderror"
                     value="{{ old('price', $product?->price) }}">
-                @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                @error('price')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="price">Stock <span class="text-danger">*</span></label>
+                <input type="number" id="stock" name="stock" min="0" step="1" required
+                    class="form-control @error('stock') is-invalid @enderror"
+                    value="{{ old('stock', $product?->stock) }}">
+                @error('stock')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
 
             <div class="form-group">
