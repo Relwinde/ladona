@@ -19,7 +19,7 @@ class PermissionSeeder extends Seeder
             'roles.view', 'roles.create', 'roles.update', 'roles.delete',
         ])->map(fn(string $name) => Permission::findOrCreate($name, 'web'));
 
-        $admin = Role::findOrCreate('Administrateur', 'web');
+        $admin = Role::findOrCreate('Super Admin', 'web');
         $admin->syncPermissions($permissions);
 
         Role::findOrCreate('Client', 'web');

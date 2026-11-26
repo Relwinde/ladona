@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -155,8 +156,26 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    /**
+     * Configure Orange Money and fake an answer that leaves payments pending.
+     * Detailed Orange Money behaviour is covered in OrangeMoneyPaymentTest.
+     */
+    private function fakeOrangeMoney(): void
+    {
+        config(['services.orange_money' => array_merge(config('services.orange_money'), [
+            'client_id' => 'id', 'client_secret' => 'secret', 'api_key' => 'key', 'organization_id' => 'ORG',
+            'merchant_msisdn' => '22675000000', 'api_username' => 'user', 'api_password' => 'pass',
+        ])]);
+
+        Http::fake([
+            '*/auth/v2' => Http::response(['access_token' => 't', 'expires_in' => 3600]),
+            '*' => Http::response(['status' => 'PROCESSING']),
+        ]);
+    }
+
     public function test_livewire_place_order_then_pay_records_pending_payment_without_otp(): void
     {
+        $this->fakeOrangeMoney();
         $product = Product::factory()->create(['price' => 1000]);
 
         $component = Livewire::test(ProductsList::class)
@@ -190,6 +209,7 @@ class CartCheckoutTest extends TestCase
 
     public function test_orange_money_number_must_be_from_burkina_faso(): void
     {
+        $this->fakeOrangeMoney();
         $this->carts()->add(Product::factory()->create());
 
         $component = Livewire::test(ProductsList::class)

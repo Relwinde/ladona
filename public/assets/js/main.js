@@ -691,31 +691,10 @@
             $($sideMenu).removeClass($toggleCls);
         });
     };
-    popupSideMenu('.sidemenu-wrapper', '.sideMenuToggler', '.sideMenuCls', 'show');
+    // The shopping cart panel is excluded: it is driven by Alpine (products-list.blade.php).
+    popupSideMenu('.sidemenu-wrapper:not(.shopping-cart)', '.sideMenuToggler', '.sideMenuCls', 'show');
 
-     /*---------- 12. Popup Sidemenu ----------*/
- function popupSideMenu($sideMenu2, $sideMunuOpen2, $sideMenuCls2, $toggleCls2) {
-    // Sidebar Popup
-    $($sideMunuOpen2).on('click', function (e) {
-        e.preventDefault();
-        $($sideMenu2).addClass($toggleCls2);
-    });
-    $($sideMenu2).on('click', function (e) {
-        e.stopPropagation();
-        $($sideMenu2).removeClass($toggleCls2)
-    });
-    var sideMenuChild = $sideMenu2 + ' > div';
-    $(sideMenuChild).on('click', function (e) {
-        e.stopPropagation();
-        $($sideMenu2).addClass($toggleCls2)
-    });
-    $($sideMenuCls2).on('click', function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        $($sideMenu2).removeClass($toggleCls2);
-    });
-};
-popupSideMenu('.shopping-cart', '.sideMenuToggler2', '.sideMenuCls', 'show');
+    // Shopping cart side panel is handled by Alpine in products-list.blade.php.
 
 
 
