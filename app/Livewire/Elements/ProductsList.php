@@ -130,8 +130,16 @@ class ProductsList extends Component
     public function set_step_number(): void
     {
         if ($this->cart?->items->isNotEmpty()) {
-            $this->step_number = 2;
+            $this->goToStep(2);
         }
+    }
+
+    /**
+     * Step changed from the browser ($set('step_number', …)).
+     */
+    public function updatedStepNumber(): void
+    {
+        $this->dispatch('shop-step-changed');
     }
 
     public function placeOrder(bool $payNow, CartService $carts): void
@@ -160,7 +168,7 @@ class ProductsList extends Component
 
         $cart = $this->cart;
         if (! $cart || $cart->items->isEmpty()) {
-            $this->step_number = 1;
+            $this->goToStep(1);
             return;
         }
 
@@ -172,7 +180,7 @@ class ProductsList extends Component
             ? $this->toBurkinaLocal($order->customer_whatsapp)
             : '';
         $this->show_payment_form = $payNow;
-        $this->step_number = 3;
+        $this->goToStep(3);
         $this->cartChanged();
     }
 
@@ -229,6 +237,16 @@ class ProductsList extends Component
             ->where('created_at', '>=', now()->subMinutes(OrangeMoneyPayments::BLOCKING_MINUTES))
             ->sortByDesc('created_at')
             ->first();
+    }
+
+    /**
+     * Switch checkout step and let the page scroll back to the top of the shop,
+     * since the new step is usually much shorter than the product grid.
+     */
+    private function goToStep(int $step): void
+    {
+        $this->step_number = $step;
+        $this->dispatch('shop-step-changed');
     }
 
     private function cartChanged(): void

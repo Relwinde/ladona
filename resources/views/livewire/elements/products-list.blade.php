@@ -3,7 +3,8 @@
     $cartItems = $this->cart?->items->filter(fn ($item) => $item->product !== null) ?? collect();
 @endphp
 
-<div>
+<div x-on:shop-step-changed.window="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+     style="scroll-margin-top: 120px">
 
     @switch($this->step_number)
         @case(1)
@@ -156,12 +157,12 @@
                         <table class="cart_table">
                             <thead>
                                 <tr>
-                                    <th class="cart-col-image">Image</th>
+                                    <th class="cart-col-image">Produit</th>
                                     <th class="cart-col-productname">Nom</th>
                                     <th class="cart-col-price">Prix</th>
                                     <th class="cart-col-quantity">Quantité</th>
                                     <th class="cart-col-total">Total</th>
-                                    <th class="cart-col-remove">Supprimer</th>
+                                    <th class="cart-col-remove">Retirer</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -187,7 +188,7 @@
                                         <td data-title="Total">
                                             <span class="amount"><bdi>{{ number_format($item->lineTotal(), 0, ',', ' ') }}<span> FCFA</span></bdi></span>
                                         </td>
-                                        <td data-title="Remove">
+                                        <td data-title="Retirer">
                                             <a wire:click.prevent="deleteProduct('{{ $item->product_id }}')" wire:confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" href="javascript:void(0)" class="remove"><i class="fal fa-trash-alt"></i></a>
                                         </td>
                                     </tr>

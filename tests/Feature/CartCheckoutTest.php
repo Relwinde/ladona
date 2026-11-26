@@ -163,7 +163,7 @@ class CartCheckoutTest extends TestCase
     private function fakeOrangeMoney(): void
     {
         config(['services.orange_money' => array_merge(config('services.orange_money'), [
-            'client_id' => 'id', 'client_secret' => 'secret', 'organization_id' => 'ORG',
+            'client_id' => 'id', 'client_secret' => 'secret', 'api_key' => 'key', 'organization_id' => 'ORG',
             'merchant_msisdn' => '22675000000', 'api_username' => 'user', 'api_password' => 'pass',
         ])]);
 

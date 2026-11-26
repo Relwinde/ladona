@@ -25,6 +25,8 @@ class OrangeMoneyClient
 {
     private const TOKEN_CACHE_KEY = 'orange_money.access_token';
 
+    private const COUNTRY_CODE = '226';
+
     // Response fields are not documented yet: look for the usual names.
     private const STATUS_KEYS = ['status', 'transactionStatus', 'data.status', 'data.transactionStatus', 'result.status'];
     private const REFERENCE_KEYS = ['referenceId', 'data.referenceId', 'transactionId', 'data.transactionId', 'reference', 'data.reference'];
@@ -40,7 +42,7 @@ class OrangeMoneyClient
 
     public function isConfigured(): bool
     {
-        foreach (['base_url', 'client_id', 'client_secret', 'organization_id', 'merchant_msisdn', 'api_username', 'api_password'] as $key) {
+        foreach (['base_url', 'client_id', 'client_secret', 'api_key', 'api_key_header', 'organization_id', 'merchant_msisdn', 'api_username', 'api_password'] as $key) {
             if (blank($this->config[$key] ?? null)) {
                 return false;
             }
@@ -60,8 +62,8 @@ class OrangeMoneyClient
                 'organizationId' => (string) $this->config['organization_id'],
                 'externalId' => $payment->transaction_id,
                 'amount' => $payment->amount,
-                'phoneNumber' => ltrim($payment->payer_phone, '+'),
-                'merchantMsisdn' => ltrim((string) $this->config['merchant_msisdn'], '+'),
+                'phoneNumber' => $this->msisdn($payment->payer_phone),
+                'merchantMsisdn' => $this->msisdn((string) $this->config['merchant_msisdn']),
                 'otpCode' => $otp,
                 'description' => $description,
                 'apiUsername' => (string) $this->config['api_username'],
@@ -193,6 +195,21 @@ class OrangeMoneyClient
         }
 
         return $request;
+    }
+
+    /**
+     * Burkina MSISDN as Orange expects it: 226 then the 8-digit number, no "+".
+     * Accepts "54132104", "+226 54 13 21 04", "0022654132104" or "22654132104".
+     */
+    private function msisdn(string $phone): string
+    {
+        $digits = preg_replace('/\D/', '', $phone);
+
+        if (str_starts_with($digits, '00')) {
+            $digits = substr($digits, 2);
+        }
+
+        return strlen($digits) === 8 ? self::COUNTRY_CODE . $digits : $digits;
     }
 
     private function statuses(string $key): array

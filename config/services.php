@@ -42,9 +42,9 @@ return [
         'client_id' => env('ORANGE_MONEY_CLIENT_ID'),
         'client_secret' => env('ORANGE_MONEY_CLIENT_SECRET'),
 
-        // Project API key, sent only if both values are set (header name to confirm with Orange).
+        // Project API key, required by Orange on every request (401 "x-api-key manquant" without it).
         'api_key' => env('ORANGE_MONEY_API_KEY'),
-        'api_key_header' => env('ORANGE_MONEY_API_KEY_HEADER'),
+        'api_key_header' => env('ORANGE_MONEY_API_KEY_HEADER', 'x-api-key'),
 
         // Merchant account (body of /gate/v1/api/payment/otp)
         'organization_id' => env('ORANGE_MONEY_ORGANIZATION_ID'),

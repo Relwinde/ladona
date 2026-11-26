@@ -32,6 +32,8 @@ class OrangeMoneyPaymentTest extends TestCase
             'base_url' => 'https://api-connect.orange.test',
             'client_id' => 'client-id',
             'client_secret' => 'client-secret-value',
+            'api_key' => 'api-key-value',
+            'api_key_header' => 'x-api-key',
             'organization_id' => 'ORG-1',
             'merchant_msisdn' => '+22675000000',
             'api_username' => 'merchant_user',
@@ -82,6 +84,7 @@ class OrangeMoneyPaymentTest extends TestCase
 
         Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/gate/v1/api/payment/otp')
             && $r->hasHeader('Authorization', 'Bearer token-abc')
+            && $r->hasHeader('x-api-key', 'api-key-value')
             && $r['externalId'] === $payment->transaction_id
             && $r['amount'] === 1500
             && $r['phoneNumber'] === '22670000000'
@@ -93,6 +96,22 @@ class OrangeMoneyPaymentTest extends TestCase
             && str_contains($r['description'], Order::sole()->reference));
     }
 
+    public function test_local_merchant_number_is_sent_with_the_country_code(): void
+    {
+        config(['services.orange_money.merchant_msisdn' => '75 00 00 00']);
+        $this->fakeOrange(['status' => 'SUCCESS', 'referenceId' => 'REF-2']);
+
+        $this->orderPlaced()
+            ->set('payer_phone', '70 00 00 00')
+            ->set('otp', self::OTP)
+            ->call('payOrder')
+            ->assertHasNoErrors();
+
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/gate/v1/api/payment/otp')
+            && $r['phoneNumber'] === '22670000000'
+            && $r['merchantMsisdn'] === '22675000000');
+    }
+
     public function test_secrets_and_otp_are_never_stored(): void
     {
         $this->fakeOrange(['status' => 'SUCCESS', 'referenceId' => 'REF-1', 'otpCode' => self::OTP, 'access_token' => 'token-abc']);
@@ -100,7 +119,7 @@ class OrangeMoneyPaymentTest extends TestCase
         $this->orderPlaced()->set('otp', self::OTP)->call('payOrder');
 
         $stored = json_encode(DB::table('payments')->get()) . json_encode(DB::table('orders')->get());
-        foreach ([self::OTP, 'merchant-password-value', 'client-secret-value', 'token-abc'] as $secret) {
+        foreach ([self::OTP, 'merchant-password-value', 'client-secret-value', 'api-key-value', 'token-abc'] as $secret) {
             $this->assertStringNotContainsString($secret, $stored);
         }
     }
