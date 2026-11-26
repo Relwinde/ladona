@@ -28,7 +28,7 @@
                             </form>
                         </div>
                         <div class="col-md-auto">
-                            <a style="margin: 5px;" href="" class="th-btn sideMenuToggler2">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
+                            <a style="margin: 5px;" href="javascript:void(0)" class="th-btn" x-on:click.prevent="$dispatch('open-cart')">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
                         </div>
                     </div>
                 </div>
@@ -87,9 +87,15 @@
                     <!--==============================
                 Sidemenu
                 ============================== -->
-                <div class="sidemenu-wrapper shopping-cart d-none d-lg-block ">
-                    <div class="sidemenu-content">
-                        <button class="closeButton sideMenuCls"><i class="far fa-times"></i></button>
+                <div class="sidemenu-wrapper shopping-cart"
+                     wire:ignore.self
+                     x-data="{ open: false }"
+                     x-on:open-cart.window="open = true"
+                     x-on:keydown.escape.window="open = false"
+                     x-bind:class="{ 'show': open }"
+                     x-on:click="open = false">
+                    <div class="sidemenu-content" x-on:click.stop>
+                        <button type="button" class="closeButton" x-on:click="open = false"><i class="far fa-times"></i></button>
                         <div class="widget woocommerce widget_shopping_cart">
                             @if ($cartItems->isEmpty())
                                 <h3 class="widget_title">Votre panier est vide</h3>
