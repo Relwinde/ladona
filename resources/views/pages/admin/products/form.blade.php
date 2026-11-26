@@ -37,15 +37,30 @@
                 @enderror
             </div>
 
-            <div class="form-group">
-                <label for="price">Stock <span class="text-danger">*</span></label>
-                <input type="number" id="stock" name="stock" min="0" step="1" required
-                    class="form-control @error('stock') is-invalid @enderror"
-                    value="{{ old('stock', $product?->stock) }}">
-                @error('stock')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
+            @if ($product)
+                <div class="form-group">
+                    <label for="stock">Stock</label>
+                    <div class="input-group">
+                        <input type="text" id="stock" class="form-control" value="{{ $product->stock }}" readonly>
+                        <div class="input-group-append">
+                            <a href="{{ route('products.stock', $product) }}" class="btn btn-alt-primary">
+                                <i class="fa fa-boxes"></i> Gérer le stock
+                            </a>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted">Le stock évolue par approvisionnements, sorties et commandes.</small>
+                </div>
+            @else
+                <div class="form-group">
+                    <label for="stock">Stock initial <span class="text-danger">*</span></label>
+                    <input type="number" id="stock" name="stock" min="0" step="1" required
+                        class="form-control @error('stock') is-invalid @enderror"
+                        value="{{ old('stock', 0) }}">
+                    @error('stock')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            @endif
 
             <div class="form-group">
                 <label for="category_id">Catégorie <span class="text-danger">*</span></label>
