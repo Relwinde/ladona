@@ -30,7 +30,7 @@ class UserSeeder extends Seeder
         ];
 
         foreach ($users as $user) {
-            $role    = $user['email'] === 'adminfist@gmail.com' ? 'Administrateur' : 'Client';
+            $role    = $user['email'] === 'adminfist@gmail.com' ? 'Super Admin' : 'Client';
             $account = User::updateOrCreate(['email' => $user['email']], $user);
             $account->syncRoles([$role]);
         }

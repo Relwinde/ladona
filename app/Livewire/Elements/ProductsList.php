@@ -2,11 +2,16 @@
 namespace App\Livewire\Elements;
 
 use App\Enums\Fulfillment;
+use App\Enums\PaymentStatus;
+use App\Exceptions\InsufficientStockException;
 use App\Models\Cart;
 use App\Models\Category;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\OrangeMoney\OrangeMoneyPayments;
+use App\Services\StockService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -48,7 +53,7 @@ class ProductsList extends Component
     public ?string $order_id = null;
     public string $payer_phone = '';
     public string $otp = '';
-    public ?string $payment_message = null;
+    public ?string $payment_error = null;
     public bool $show_payment_form = true;
 
     public function mount(): void
@@ -75,6 +80,7 @@ class ProductsList extends Component
         return view('livewire.elements.products-list', [
             'categories' => $categories,
             'fulfillments' => Fulfillment::cases(),
+            'payments_available' => app(OrangeMoneyPayments::class)->isAvailable(),
         ]);
     }
 
@@ -84,7 +90,7 @@ class ProductsList extends Component
         return Product::with('category')
             ->where('name', 'like', "%{$this->search}%")
             ->when($this->category !== 'all', fn($q) => $q->where('category_id', $this->category))
-            ->orderBy('name', 'ASC')->paginate(12);
+            ->orderBy('name', 'ASC')->paginate(24);
     }
 
     #[Computed]
@@ -126,8 +132,16 @@ class ProductsList extends Component
     public function set_step_number(): void
     {
         if ($this->cart?->items->isNotEmpty()) {
-            $this->step_number = 2;
+            $this->goToStep(2);
         }
+    }
+
+    /**
+     * Step changed from the browser ($set('step_number', …)).
+     */
+    public function updatedStepNumber(): void
+    {
+        $this->dispatch('shop-step-changed');
     }
 
     public function placeOrder(bool $payNow, CartService $carts): void
@@ -156,11 +170,16 @@ class ProductsList extends Component
 
         $cart = $this->cart;
         if (! $cart || $cart->items->isEmpty()) {
-            $this->step_number = 1;
+            $this->goToStep(1);
             return;
         }
 
-        $order = $carts->checkout($cart, $data);
+        try {
+            $order = $carts->checkout($cart, $data);
+        } catch (InsufficientStockException $e) {
+            $this->addError('cart', $e->getMessage());
+            return;
+        }
 
         $this->order_id = $order->id;
         // Pre-fill only when the WhatsApp number is from Burkina Faso.
@@ -168,11 +187,11 @@ class ProductsList extends Component
             ? $this->toBurkinaLocal($order->customer_whatsapp)
             : '';
         $this->show_payment_form = $payNow;
-        $this->step_number = 3;
+        $this->goToStep(3);
         $this->cartChanged();
     }
 
-    public function payOrder(): void
+    public function payOrder(OrangeMoneyPayments $payments, StockService $stock): void
     {
         $this->payer_phone = $this->toBurkinaLocal($this->payer_phone);
 
@@ -186,24 +205,62 @@ class ProductsList extends Component
             'otp' => 'code OTP',
         ]);
 
+        $otp = $this->otp;
+        // The OTP must not stay in the component state sent back to the browser.
+        $this->reset('otp', 'payment_error');
+
         $order = $this->order;
-        if (! $order || $order->isPaid()) {
-            $this->reset('otp');
+        if (! $order || $order->isPaid() || ! $payments->isAvailable()) {
             return;
         }
 
-        $payment = $order->startPayment(self::BURKINA_COUNTRY_CODE . $this->payer_phone);
-        $otp = $this->otp;
+        // Checked before the debit: once Orange has charged the customer, the order can't be refused.
+        if ($shortages = $stock->orderShortages($order)) {
+            $this->payment_error = (new InsufficientStockException($shortages))->getMessage()
+                . ' ' . __('Aucun montant n\'a été débité. Contactez-nous sur WhatsApp pour modifier votre commande.');
+            return;
+        }
 
-        // The OTP must not stay in the component state sent back to the browser.
-        $this->reset('otp');
+        $payment = $payments->pay($order, self::BURKINA_COUNTRY_CODE . $this->payer_phone, $otp);
+        unset($otp, $this->order, $this->pendingPayment);
 
-        // TODO: send the payment to Orange Money with the OTP, then call
-        // $payment->markAsSuccessful(...) or $payment->markAsFailed(...) with the response.
-        unset($otp);
+        if ($payment?->status === PaymentStatus::FAILED) {
+            $this->payment_error = $payment->provider_message
+                ? __('Le paiement a échoué : :message', ['message' => $payment->provider_message])
+                : __('Le paiement a échoué. Vérifiez votre code OTP et votre solde, puis réessayez avec un nouveau code.');
+        }
+    }
 
-        $this->payment_message = __('Votre paiement est en cours de traitement.');
-        unset($this->order);
+    public function checkPayment(OrangeMoneyPayments $payments): void
+    {
+        if ($order = $this->order) {
+            $payments->hasUnconfirmedPayment($order);
+        }
+
+        unset($this->order, $this->pendingPayment);
+    }
+
+    /**
+     * Latest unconfirmed attempt that still blocks a new payment.
+     */
+    #[Computed]
+    public function pendingPayment(): ?Payment
+    {
+        return $this->order?->payments
+            ->where('status', PaymentStatus::PENDING)
+            ->where('created_at', '>=', now()->subMinutes(OrangeMoneyPayments::BLOCKING_MINUTES))
+            ->sortByDesc('created_at')
+            ->first();
+    }
+
+    /**
+     * Switch checkout step and let the page scroll back to the top of the shop,
+     * since the new step is usually much shorter than the product grid.
+     */
+    private function goToStep(int $step): void
+    {
+        $this->step_number = $step;
+        $this->dispatch('shop-step-changed');
     }
 
     private function cartChanged(): void

@@ -33,6 +33,15 @@
                      </a>
                  </li>
 
+                 @can('orders.view')
+                     <li class="nav-main-item">
+                         <a @class(['nav-main-link', 'active' => Request::routeIs('orders.*')]) href="{{ route('orders.index') }}">
+                             <i class="nav-main-link-icon si si-basket"></i>
+                             <span class="nav-main-link-name">Commandes</span>
+                         </a>
+                     </li>
+                 @endcan
+
                  @can('users.view')
                      <li class="nav-main-item">
                          <a @class(['nav-main-link', 'active' => Request::routeIs('users.*')]) href="{{ route('users.index') }}">

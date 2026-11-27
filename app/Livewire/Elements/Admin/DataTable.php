@@ -2,6 +2,7 @@
 namespace App\Livewire\Elements\Admin;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Number;
 use Livewire\Attributes\Computed;
@@ -87,6 +88,19 @@ class DataTable extends Component
         $this->toogleSortOrder();
     }
 
+    public function updatedSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    /**
+     * Hook for child tables to add their own constraints to the query.
+     */
+    protected function filter(Builder $query): Builder
+    {
+        return $query;
+    }
+
     #[Computed]
     public function items(): LengthAwarePaginator
     {
@@ -94,6 +108,7 @@ class DataTable extends Component
             ->when($this->search, fn($q) => $q->search($this->search, $this->searchAttrs))
             ->when(!empty($this->withRelations), fn($q) => $q->with($this->withRelations))
             ->when(!empty($this->withCounts), fn($q) => $q->withCount($this->withCounts))
+            ->tap(fn($q) => $this->filter($q))
             ->orderBy($this->sortBy, $this->sortOrder)
             ->paginate($this->length)
             ->withQueryString()

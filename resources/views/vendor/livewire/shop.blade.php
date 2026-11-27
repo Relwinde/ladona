@@ -19,23 +19,23 @@ $pageName = $paginator->getPageName();
                 <ul>
                     {{-- Previous Page Link --}}
                     @if ($paginator->onFirstPage())
-                        <li class="disabled" aria-disabled="true">
-                            <span>@lang('pagination.previous')</span>
+                        <li class="disabled" aria-disabled="true" aria-label="@lang('pagination.previous')">
+                            <span aria-hidden="true">&lsaquo;</span>
                         </li>
                     @else
                         <li>
-                            <a href="javascript:void(0)" wire:click.prevent="previousPage('{{ $pageName }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" rel="prev">@lang('pagination.previous')</a>
+                            <a href="javascript:void(0)" wire:click.prevent="previousPage('{{ $pageName }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" rel="prev" aria-label="@lang('pagination.previous')">&lsaquo;</a>
                         </li>
                     @endif
 
                     {{-- Next Page Link --}}
                     @if ($paginator->hasMorePages())
                         <li>
-                            <a href="javascript:void(0)" wire:click.prevent="nextPage('{{ $pageName }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" rel="next">@lang('pagination.next')</a>
+                            <a href="javascript:void(0)" wire:click.prevent="nextPage('{{ $pageName }}')" x-on:click="{{ $scrollIntoViewJsSnippet }}" rel="next" aria-label="@lang('pagination.next')">&rsaquo;</a>
                         </li>
                     @else
-                        <li class="disabled" aria-disabled="true">
-                            <span>@lang('pagination.next')</span>
+                        <li class="disabled" aria-disabled="true" aria-label="@lang('pagination.next')">
+                            <span aria-hidden="true">&rsaquo;</span>
                         </li>
                     @endif
                 </ul>

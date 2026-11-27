@@ -18,10 +18,22 @@
             <td>{{ $product->name }}</td>
             <td>{{ $product->category?->name ?? '—' }}</td>
             <td>{{ number_format((float) $product->price, 0, ',', ' ') }} FCFA</td>
-            <td>{{ $product->stock }}</td>
+            <td>
+                <span @class([
+                    'badge',
+                    'badge-danger' => $product->stock <= 0,
+                    'badge-warning' => $product->stock > 0 && $product->stock <= 5,
+                    'badge-success' => $product->stock > 5,
+                ])>{{ $product->stock }}</span>
+            </td>
             <td>{{ $product->created_at->format('d-m-Y') }}</td>
             <td>
                 <div>
+                    <a href="{{ route('products.stock', $product) }}" class="mt-1 btn btn-sm btn-alt-success mr-2">
+                        <i class="fa fa-boxes"></i>
+                        <span>Stock</span>
+                    </a>
+                    
                     @can('products.update')
                         <a href="{{ route('products.edit', $product) }}" class="mt-1 btn btn-sm btn-alt-info mr-2">
                             <i class="fa fa-pen-alt"></i>

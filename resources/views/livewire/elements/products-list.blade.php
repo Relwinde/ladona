@@ -3,7 +3,8 @@
     $cartItems = $this->cart?->items->filter(fn ($item) => $item->product !== null) ?? collect();
 @endphp
 
-<div>
+<div x-on:shop-step-changed.window="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })"
+     style="scroll-margin-top: 120px">
 
     @switch($this->step_number)
         @case(1)
@@ -28,7 +29,7 @@
                             </form>
                         </div>
                         <div class="col-md-auto">
-                            <a style="margin: 5px;" href="" class="th-btn sideMenuToggler2">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
+                            <a style="margin: 5px;" href="javascript:void(0)" class="th-btn" x-on:click.prevent="$dispatch('open-cart')">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
                         </div>
                     </div>
                 </div>
@@ -41,15 +42,20 @@
                         <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
                     </ul> --}}
                 </div>
-                <div class="row">
-            
+                <div class="row g-3">
+
                     @foreach ($this->products as $product)
-                        <div class="col-xl-4 col-md-4 col-sm-4 col-6">
-                            <div class="th-product product-grid">
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="product-{{ $product->id }}">
+                            <div class="th-product product-grid product-compact">
                                 <div class="product-img">
                                     <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
+                                    @if ($product->isOutOfStock())
+                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">Rupture</span>
+                                    @endif
                                     <div class="product-action style1">
-                                        <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                                        @unless ($product->isOutOfStock())
+                                            <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                                        @endunless
                                         {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
             
                                         <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
@@ -87,9 +93,15 @@
                     <!--==============================
                 Sidemenu
                 ============================== -->
-                <div class="sidemenu-wrapper shopping-cart d-none d-lg-block ">
-                    <div class="sidemenu-content">
-                        <button class="closeButton sideMenuCls"><i class="far fa-times"></i></button>
+                <div class="sidemenu-wrapper shopping-cart"
+                     wire:ignore.self
+                     x-data="{ open: false }"
+                     x-on:open-cart.window="open = true"
+                     x-on:keydown.escape.window="open = false"
+                     x-bind:class="{ 'show': open }"
+                     x-on:click="open = false">
+                    <div class="sidemenu-content" x-on:click.stop>
+                        <button type="button" class="closeButton" x-on:click="open = false"><i class="far fa-times"></i></button>
                         <div class="widget woocommerce widget_shopping_cart">
                             @if ($cartItems->isEmpty())
                                 <h3 class="widget_title">Votre panier est vide</h3>
@@ -146,16 +158,19 @@
                     <div class="woocommerce-notices-wrapper">
                         <div class="woocommerce-message">Votre commande :</div>
                     </div>
+                    @error('cart')
+                        <div class="alert alert-danger">{{ $message }}</div>
+                    @enderror
                     <form action="#" class="woocommerce-cart-form">
                         <table class="cart_table">
                             <thead>
                                 <tr>
-                                    <th class="cart-col-image">Image</th>
+                                    <th class="cart-col-image">Produit</th>
                                     <th class="cart-col-productname">Nom</th>
                                     <th class="cart-col-price">Prix</th>
                                     <th class="cart-col-quantity">Quantité</th>
                                     <th class="cart-col-total">Total</th>
-                                    <th class="cart-col-remove">Supprimer</th>
+                                    <th class="cart-col-remove">Retirer</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -175,13 +190,13 @@
                                             <div class="quantity">
                                                 <button wire:click.prevent="removeProduct('{{ $item->product_id }}')" class="quantity-minus qty-btn"><i class="far fa-minus"></i></button>
                                                 <input type="number" class="qty-input" value="{{ $item->quantity }}" min="1" max="99" readonly>
-                                                <button wire:click.prevent="addProduct('{{ $item->product_id }}')" class="quantity-plus qty-btn"><i class="far fa-plus"></i></button>
+                                                <button wire:click.prevent="addProduct('{{ $item->product_id }}')" class="quantity-plus qty-btn" @disabled($item->quantity >= $item->product->stock)><i class="far fa-plus"></i></button>
                                             </div>
                                         </td>
                                         <td data-title="Total">
                                             <span class="amount"><bdi>{{ number_format($item->lineTotal(), 0, ',', ' ') }}<span> FCFA</span></bdi></span>
                                         </td>
-                                        <td data-title="Remove">
+                                        <td data-title="Retirer">
                                             <a wire:click.prevent="deleteProduct('{{ $item->product_id }}')" wire:confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" href="javascript:void(0)" class="remove"><i class="fal fa-trash-alt"></i></a>
                                         </td>
                                     </tr>
@@ -315,12 +330,55 @@
                                 <h2 class="h4 summary-title">Paiement Orange Money</h2>
                                 @if ($order->isPaid())
                                     <div class="woocommerce-message">Commande payée. Merci !</div>
-                                @elseif ($payment_message)
-                                    <div class="woocommerce-message">{{ $payment_message }}</div>
+                                    @if ($paid = $order->successfulPayment())
+                                        <table class="cart_totals">
+                                            <tbody>
+                                                <tr>
+                                                    <td>Référence commande</td>
+                                                    <td><code style="user-select: all;">{{ $order->reference }}</code></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Référence transaction</td>
+                                                    <td><code style="user-select: all;">{{ $paid->transaction_id }}</code></td>
+                                                </tr>
+                                                @if ($paid->provider_reference)
+                                                    <tr>
+                                                        <td>Référence Orange Money</td>
+                                                        <td><code style="user-select: all;">{{ $paid->provider_reference }}</code></td>
+                                                    </tr>
+                                                @endif
+                                                <tr>
+                                                    <td>Montant</td>
+                                                    <td><span class="amount"><bdi>{{ number_format($paid->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
+                                                </tr>
+                                                @if ($paid->paid_at)
+                                                    <tr>
+                                                        <td>Payé le</td>
+                                                        <td>{{ $paid->paid_at->format('d/m/Y H:i') }}</td>
+                                                    </tr>
+                                                @endif
+                                            </tbody>
+                                        </table>
+                                        <p class="small text-muted">Conservez ces références : elles vous seront demandées en cas de réclamation.</p>
+                                    @endif
+                                @elseif ($this->pendingPayment)
+                                    <div class="woocommerce-message">
+                                        Votre paiement est en attente de confirmation par Orange Money.
+                                        Ne refaites pas de paiement : vérifiez son statut dans quelques instants.
+                                    </div>
+                                    <button type="button" wire:click="checkPayment" wire:loading.attr="disabled" class="th-btn">
+                                        <span wire:loading.remove wire:target="checkPayment">Vérifier le paiement</span>
+                                        <span wire:loading wire:target="checkPayment">Vérification…</span>
+                                    </button>
                                 @elseif (! $show_payment_form)
                                     <p>Vous avez choisi de payer plus tard. Vous pouvez aussi payer maintenant avec Orange Money.</p>
                                     <a href="javascript:void(0)" wire:click.prevent="$set('show_payment_form', true)" class="th-btn">Payer maintenant</a>
+                                @elseif (! $payments_available)
+                                    <p>Le paiement Orange Money en ligne n'est pas encore disponible. Nous vous contacterons sur WhatsApp pour le règlement.</p>
                                 @else
+                                    @if ($payment_error)
+                                        <div class="alert alert-danger">{{ $payment_error }}</div>
+                                    @endif
                                     <ol class="mb-3">
                                         <li>Sur votre téléphone Orange, composez <strong>{{ str_replace('{montant}', $order->total, config('services.orange_money.otp_ussd')) }}</strong> pour générer votre code OTP.</li>
                                         <li>Saisissez ci-dessous votre numéro Orange Money et le code OTP reçu.</li>
@@ -339,8 +397,9 @@
                                             <input wire:model="otp" id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control">
                                             @error('otp') <small class="text-danger">{{ $message }}</small> @enderror
                                         </div>
-                                        <button type="submit" class="th-btn" wire:loading.attr="disabled">
-                                            Payer {{ number_format($order->total, 0, ',', ' ') }} FCFA
+                                        <button type="submit" class="th-btn" wire:loading.attr="disabled" wire:target="payOrder">
+                                            <span wire:loading.remove wire:target="payOrder">Payer {{ number_format($order->total, 0, ',', ' ') }} FCFA</span>
+                                            <span wire:loading wire:target="payOrder">Paiement en cours…</span>
                                         </button>
                                     </form>
                                 @endif
