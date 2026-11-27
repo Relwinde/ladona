@@ -1,123 +1,363 @@
 @php
-    use App\Models\Product;
+    // Items whose product was deleted since they were added are skipped.
+    $cartItems = $this->cart?->items->filter(fn ($item) => $item->product !== null) ?? collect();
 @endphp
 
 <div>
-    <div class="th-sort-bar">
-        <div class="row justify-content-between align-items-center">
-            <div class="col-md-auto">
-                <p class="woocommerce-result-count">Recherche</p>
-                <input wire:model.live.debounce="search" placeholder="Saisissez un mot clé" type="text" name="" id="">
-            </div>
-            <div class="col-md-auto">
-                <form class="woocommerce-ordering" method="get">
-                    <select wire:model.live="category" class="orderby" aria-label="Shop order">
-                        <option value="all" selected="selected">Selectionner une catégorie</option>
-                        @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected($category->id === $this->category)>
-                                {{ $category->name }}
-                            </option> 
-                        @endforeach
-                    </select>
 
-                </form>
-            </div>
-            <div class="col-md-auto">
-                <a style="margin: 5px;" href="" class="th-btn sideMenuToggler2">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
-            </div>
-        </div>
-    </div>
-    <div class="text-center">
-        {{ $this->products->links('vendor.pagination.bootstrap-5') }}
-        {{-- <ul>
-            <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
-            <li><a href="blog.html">1</a></li>
-            <li><a href="blog.html">2</a></li>
-            <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
-        </ul> --}}
-    </div>
-    <div class="row">
-
-        @foreach ($this->products as $product)
-            <div class="col-xl-4 col-md-4 col-sm-4 col-6">
-                <div class="th-product product-grid">
-                    <div class="product-img">
-                        <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
-                        <div class="product-action style1">
-                            <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
-                            {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
-
-                            <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
+    @switch($this->step_number)
+        @case(1)
+            <div id="shop-products">
+                <div class="th-sort-bar">
+                    <div class="row justify-content-between align-items-center">
+                        <div class="col-md-auto">
+                            <p class="woocommerce-result-count">Recherche</p>
+                            <input wire:model.live.debounce="search" placeholder="Saisissez un mot clé" type="text" name="" id="">
                         </div>
-                    </div>
-                    <div class="product-grid_wrapper">
-                        <div class="product-content">
-                            <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
-                            </h3>
-                            <div class="product-category">{{ $product->category->name }}</div>
+                        <div class="col-md-auto">
+                            <form class="woocommerce-ordering" method="get">
+                                <select wire:model.live="category" class="orderby" aria-label="Shop order">
+                                    <option value="all" selected="selected">Selectionner une catégorie</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" @selected($category->id === $this->category)>
+                                            {{ $category->name }}
+                                        </option> 
+                                    @endforeach
+                                </select>
+            
+                            </form>
                         </div>
-                        <div class="product-grid_content">
-                            <span class="price">{{ $product->price }} FCFA</span>
-                            {{-- <div class="star-rating" role="img" aria-label="Rated 5.00 out of 5">
-                                <span>Rated <strong class="rating">5.00</strong> out of 5 based on <span class="rating">1</span>
-                                    customer rating</span>
-                            </div> --}}
+                        <div class="col-md-auto">
+                            <a style="margin: 5px;" href="" class="th-btn sideMenuToggler2">Mon panier<i class="fa-regular fa-arrow-right ms-2"></i></a>
                         </div>
                     </div>
                 </div>
-            </div>     
-        @endforeach
-    </div>                
-    <div class="mt-4 text-center">
-        {{ $this->products->links('vendor.pagination.bootstrap-5') }}
-        {{-- <ul>
-            <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
-            <li><a href="blog.html">1</a></li>
-            <li><a href="blog.html">2</a></li>
-            <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
-        </ul> --}}
-    </div>   
+                <div class="text-center">
+                    {{ $this->products->links('vendor.livewire.shop', ['scrollTo' => '#shop-products']) }}
+                    {{-- <ul>
+                        <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
+                        <li><a href="blog.html">1</a></li>
+                        <li><a href="blog.html">2</a></li>
+                        <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
+                    </ul> --}}
+                </div>
+                <div class="row">
+            
+                    @foreach ($this->products as $product)
+                        <div class="col-xl-4 col-md-4 col-sm-4 col-6">
+                            <div class="th-product product-grid">
+                                <div class="product-img">
+                                    <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
+                                    <div class="product-action style1">
+                                        <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
+                                        {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
+            
+                                        <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
+                                    </div>
+                                </div>
+                                <div class="product-grid_wrapper">
+                                    <div class="product-content">
+                                        <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
+                                        </h3>
+                                        <div class="product-category">{{ $product->category->name }}</div>
+                                    </div>
+                                    <div class="product-grid_content">
+                                        <span class="price">{{ $product->price }} FCFA</span>
+                                        {{-- <div class="star-rating" role="img" aria-label="Rated 5.00 out of 5">
+                                            <span>Rated <strong class="rating">5.00</strong> out of 5 based on <span class="rating">1</span>
+                                                customer rating</span>
+                                        </div> --}}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>     
+                    @endforeach
+                </div>                
+                <div class="mt-4 text-center">
+                    {{ $this->products->links('vendor.livewire.shop', ['scrollTo' => '#shop-products']) }}
+                    {{-- <ul>
+                        <li><a href="blog.html"><i class="fa-solid fa-arrow-left"></i></a></li>
+                        <li><a href="blog.html">1</a></li>
+                        <li><a href="blog.html">2</a></li>
+                        <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
+                    </ul> --}}
+                </div>   
+            
+            
+                    <!--==============================
+                Sidemenu
+                ============================== -->
+                <div class="sidemenu-wrapper shopping-cart d-none d-lg-block ">
+                    <div class="sidemenu-content">
+                        <button class="closeButton sideMenuCls"><i class="far fa-times"></i></button>
+                        <div class="widget woocommerce widget_shopping_cart">
+                            @if ($cartItems->isEmpty())
+                                <h3 class="widget_title">Votre panier est vide</h3>
 
+                            @else
+                                <h3 class="widget_title">Votre panier</h3>
+                            @endif
+                            <div class="widget_shopping_cart_content">
+                                <ul class="woocommerce-mini-cart cart_list product_list_widget ">
 
-        <!--==============================
-    Sidemenu
-    ============================== -->
-    <div class="sidemenu-wrapper shopping-cart d-none d-lg-block ">
-        <div class="sidemenu-content">
-            <button class="closeButton sideMenuCls"><i class="far fa-times"></i></button>
-            <div class="widget woocommerce widget_shopping_cart">
-                <h3 class="widget_title">Votre panier</h3>
-                <div class="widget_shopping_cart_content">
-                    <ul class="woocommerce-mini-cart cart_list product_list_widget ">
-
-                        @foreach ($cart_articles as $key => $value)
-                            <li class="woocommerce-mini-cart-item mini_cart_item">
-                                <a href="javascript:void(0)" wire:click.prevent='removeProduct({{  Product::find($key)->id }})' class="remove">
-                                    <i class="far fa-times"></i>
-                                </a>
-                                <a href="javascript:void(0)">
-                                    <img src="{{ asset('assets/img/product/' . (Product::find($key)->img ?? 'product_1_1.jpg')) }}" alt="Cart Image">
-                                    {{ Product::find($key)->name }}
-                                </a>
-                                <span class="quantity">
-                                    {{ $value ?? 0 }} ×
+                                    @foreach ($cartItems as $item)
+                                        <li class="woocommerce-mini-cart-item mini_cart_item" wire:key="side-cart-{{ $item->id }}">
+                                            <a href="javascript:void(0)" wire:click.prevent="removeProduct('{{ $item->product_id }}')" class="remove">
+                                                <i class="far fa-times"></i>
+                                            </a>
+                                            <a href="javascript:void(0)">
+                                                <img src="{{ asset('assets/img/product/' . ($item->product->img ?? 'product_1_1.jpg')) }}" alt="Cart Image">
+                                                {{ $item->product->name }}
+                                            </a>
+                                            <span class="quantity">
+                                                {{ $item->quantity }} ×
+                                                <span class="woocommerce-Price-amount amount">
+                                                    {{ number_format($item->unitPrice(), 0, ',', ' ') }} FCFA
+                                                </span>
+                                            </span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                                <p class="woocommerce-mini-cart__total total">
+                                    <strong>Total:</strong>
                                     <span class="woocommerce-Price-amount amount">
-                                        {{ number_format(Product::find($key)->price, 0, ',', ' ') }} FCFA
-                                    </span>
-                                </span>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <p class="woocommerce-mini-cart__total total">
-                        <strong>Total:</strong>
-                        <span class="woocommerce-Price-amount amount">
-                            <span class="woocommerce-Price-currencySymbol"></span>{{ number_format($amount, 0, ',', ' ') }} FCFA</span>
-                    </p>
-                    <p class="woocommerce-mini-cart__buttons buttons">
-                        <a href="cart.html" class="th-btn wc-forward">Voir ma commande</a>
-                        <a href="checkout.html" class="th-btn checkout wc-forward">Payer</a>
-                    </p>
+                                        <span class="woocommerce-Price-currencySymbol"></span>{{ number_format($this->amount, 0, ',', ' ') }} FCFA</span>
+                                </p>
+                                <p class="woocommerce-mini-cart__buttons buttons">
+                                    @if ($cartItems->isNotEmpty())
+                                        <a href="javascript:void(0)" wire:click.prevent='set_step_number' class="th-btn wc-forward" >Passer à la caisse</a>    
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+            </div>
+            
+            @break
+    
+        @case(2)
+                <!--==============================
+                Cart Area
+                ==============================-->
+            <div class="th-cart-wrapper">
+                <div class="container">
+                    <div class="woocommerce-notices-wrapper">
+                        <div class="woocommerce-message">Votre commande :</div>
+                    </div>
+                    <form action="#" class="woocommerce-cart-form">
+                        <table class="cart_table">
+                            <thead>
+                                <tr>
+                                    <th class="cart-col-image">Image</th>
+                                    <th class="cart-col-productname">Nom</th>
+                                    <th class="cart-col-price">Prix</th>
+                                    <th class="cart-col-quantity">Quantité</th>
+                                    <th class="cart-col-total">Total</th>
+                                    <th class="cart-col-remove">Supprimer</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+    
+                                @foreach ($cartItems as $item)
+                                    <tr class="cart_item" wire:key="cart-row-{{ $item->id }}">
+                                        <td data-title="Produit">
+                                            <a class="cart-productimage" href="javascript:void(0)"><img width="91" height="91" src="{{ asset('assets/img/product/' . ($item->product->img ?? 'product_1_1.jpg')) }}" alt="Image"></a>
+                                        </td>
+                                        <td data-title="Nom">
+                                            <a class="cart-productname" href="javascript:void(0)">{{ $item->product->name }}</a>
+                                        </td>
+                                        <td data-title="Prix">
+                                            <span class="amount"><bdi>{{ number_format($item->unitPrice(), 0, ',', ' ') }}<span> FCFA</span></bdi></span>
+                                        </td>
+                                        <td data-title="Quantité">
+                                            <div class="quantity">
+                                                <button wire:click.prevent="removeProduct('{{ $item->product_id }}')" class="quantity-minus qty-btn"><i class="far fa-minus"></i></button>
+                                                <input type="number" class="qty-input" value="{{ $item->quantity }}" min="1" max="99" readonly>
+                                                <button wire:click.prevent="addProduct('{{ $item->product_id }}')" class="quantity-plus qty-btn"><i class="far fa-plus"></i></button>
+                                            </div>
+                                        </td>
+                                        <td data-title="Total">
+                                            <span class="amount"><bdi>{{ number_format($item->lineTotal(), 0, ',', ' ') }}<span> FCFA</span></bdi></span>
+                                        </td>
+                                        <td data-title="Remove">
+                                            <a wire:click.prevent="deleteProduct('{{ $item->product_id }}')" wire:confirm="Êtes-vous sûr de vouloir supprimer ce produit ?" href="javascript:void(0)" class="remove"><i class="fal fa-trash-alt"></i></a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+    
+    
+                            </tbody>
+                        </table>
+                    </form>
+                    <div class="row justify-content-between">
+                        <div class="col-md-6 col-lg-5">
+                            <h2 class="h4 summary-title">Vos informations</h2>
+                            <div class="woocommerce-checkout">
+                                <div class="form-group mb-3">
+                                    <label for="customer_name">Nom complet *</label>
+                                    <input wire:model="customer_name" id="customer_name" type="text" class="form-control" placeholder="Votre nom">
+                                    @error('customer_name') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label for="customer_whatsapp">Numéro WhatsApp *</label>
+                                    <input wire:model="customer_whatsapp" id="customer_whatsapp" type="tel" class="form-control" placeholder="+226 70 00 00 00" autocomplete="tel">
+                                    <small class="text-muted d-block">Avec l'indicatif du pays (ex. +226, +225, +33). Nous vous contacterons sur WhatsApp pour le suivi de votre commande.</small>
+                                    @error('customer_whatsapp') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
+                                <div class="form-group mb-3">
+                                    <label for="customer_phone">Autre numéro (si différent)</label>
+                                    <input wire:model="customer_phone" id="customer_phone" type="tel" class="form-control" placeholder="Avec l'indicatif du pays">
+                                    @error('customer_phone') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
+                                @if ($fulfillment === 'delivery')
+                                    <div class="form-group mb-3">
+                                        <label for="delivery_address">Adresse de livraison *</label>
+                                        <textarea wire:model="delivery_address" id="delivery_address" class="form-control" rows="3" placeholder="Quartier, rue, repère…"></textarea>
+                                        @error('delivery_address') <small class="text-danger">{{ $message }}</small> @enderror
+                                    </div>
+                                @endif
+                                <div class="form-group mb-3">
+                                    <label for="notes">Remarque</label>
+                                    <textarea wire:model="notes" id="notes" class="form-control" rows="2"></textarea>
+                                    @error('notes') <small class="text-danger">{{ $message }}</small> @enderror
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-6">
+                            <h2 class="h4 summary-title">Total du panier</h2>
+                            <table class="cart_totals">
+                                <tbody>
+                                    <tr>
+                                        <td>Total</td>
+                                        <td data-title="Cart Subtotal">
+                                            <span class="amount"><bdi>{{ number_format($this->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
+                                        </td>
+                                    </tr>
+                                    <tr class="shipping">
+                                        <th>Livraison</th>
+                                        <td data-title="Shipping and Handling">
+                                            <ul class="woocommerce-shipping-methods list-unstyled">
+                                                @foreach ($fulfillments as $option)
+                                                    <li>
+                                                        <input wire:model.live="fulfillment" type="radio" id="fulfillment_{{ $option->value }}" value="{{ $option->value }}" class="shipping_method">
+                                                        <label for="fulfillment_{{ $option->value }}">{{ $option->render() }}</label>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                            @error('fulfillment') <small class="text-danger">{{ $message }}</small> @enderror
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="order-total">
+                                        <td>Total de la commande</td>
+                                        <td data-title="Total">
+                                            <strong><span class="amount"><bdi>{{ number_format($this->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                            <div class="wc-proceed-to-checkout mb-30 d-flex align-items-center gap-2 flex-wrap">
+                                <div class="btn-group">
+                                    <a href="javascript:void(0)" wire:click.prevent="placeOrder(true)" wire:loading.attr="disabled" class="th-btn">Procéder au paiement</a>
+                                </div>
+                                <div class="btn-group">
+                                    <a href="javascript:void(0)" wire:click.prevent="$set('step_number', 1)" class="th-btn style2">Retour à la boutique</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
+
+            @break
+
+        @case(3)
+            @php $order = $this->order; @endphp
+            <div class="th-cart-wrapper">
+                <div class="container">
+                    @if ($order)
+                        <div class="woocommerce-notices-wrapper">
+                            <div class="woocommerce-message">
+                                Merci {{ $order->customer_name }} ! Votre commande <strong>{{ $order->reference }}</strong> est enregistrée.
+                                Nous vous contacterons sur WhatsApp au {{ $order->customer_whatsapp }}.
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-between">
+                            <div class="col-md-6">
+                                <h2 class="h4 summary-title">Récapitulatif</h2>
+                                <table class="cart_totals">
+                                    <tbody>
+                                        @foreach ($order->items as $line)
+                                            <tr wire:key="order-line-{{ $line->id }}">
+                                                <td>{{ $line->product_name }} × {{ $line->quantity }}</td>
+                                                <td><span class="amount"><bdi>{{ number_format($line->line_total, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
+                                            </tr>
+                                        @endforeach
+                                        <tr>
+                                            <td>Mode</td>
+                                            <td>{{ $order->fulfillment->render() }}</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="order-total">
+                                            <td>Total</td>
+                                            <td><strong><span class="amount"><bdi>{{ number_format($order->total, 0, ',', ' ') }}<span> FCFA</span></bdi></span></strong></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div class="col-md-6 col-lg-5">
+                                <h2 class="h4 summary-title">Paiement Orange Money</h2>
+                                @if ($order->isPaid())
+                                    <div class="woocommerce-message">Commande payée. Merci !</div>
+                                @elseif ($payment_message)
+                                    <div class="woocommerce-message">{{ $payment_message }}</div>
+                                @elseif (! $show_payment_form)
+                                    <p>Vous avez choisi de payer plus tard. Vous pouvez aussi payer maintenant avec Orange Money.</p>
+                                    <a href="javascript:void(0)" wire:click.prevent="$set('show_payment_form', true)" class="th-btn">Payer maintenant</a>
+                                @else
+                                    <ol class="mb-3">
+                                        <li>Sur votre téléphone Orange, composez <strong>{{ str_replace('{montant}', $order->total, config('services.orange_money.otp_ussd')) }}</strong> pour générer votre code OTP.</li>
+                                        <li>Saisissez ci-dessous votre numéro Orange Money et le code OTP reçu.</li>
+                                    </ol>
+                                    <form wire:submit="payOrder">
+                                        <div class="form-group mb-3">
+                                            <label for="payer_phone">Numéro Orange Money (Burkina Faso) *</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">+226</span>
+                                                <input wire:model="payer_phone" id="payer_phone" type="tel" inputmode="numeric" class="form-control" placeholder="70 00 00 00">
+                                            </div>
+                                            @error('payer_phone') <small class="text-danger">{{ $message }}</small> @enderror
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="otp">Code OTP *</label>
+                                            <input wire:model="otp" id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" class="form-control">
+                                            @error('otp') <small class="text-danger">{{ $message }}</small> @enderror
+                                        </div>
+                                        <button type="submit" class="th-btn" wire:loading.attr="disabled">
+                                            Payer {{ number_format($order->total, 0, ',', ' ') }} FCFA
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
+
+                    <div class="mt-4">
+                        <a href="{{ url('/shop') }}" class="th-btn style2">Retour à la boutique</a>
+                    </div>
+                </div>
+            </div>
+
+            @break
+    
+        @default
+            
+    @endswitch
+
+</div>

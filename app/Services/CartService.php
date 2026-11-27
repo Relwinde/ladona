@@ -1,0 +1,192 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\CartStatus;
+use App\Enums\Fulfillment;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use RuntimeException;
+
+/**
+ * Resolves the visitor's active cart and turns it into an order.
+ *
+ * Guests are tracked with session('cart_id'): the session data survives the
+ * session id regeneration done at login, so the guest cart can be attached
+ * to the user once they sign in.
+ */
+class CartService
+{
+    public const SESSION_KEY = 'cart_id';
+
+    /**
+     * The visitor's active cart, or null if they don't have one yet.
+     */
+    public function find(): ?Cart
+    {
+        return $this->resolve(create: false);
+    }
+
+    /**
+     * The visitor's active cart, created if needed.
+     */
+    public function current(): Cart
+    {
+        return $this->resolve(create: true);
+    }
+
+    public function add(Product $product): Cart
+    {
+        $cart = $this->current();
+
+        $item = $cart->items()->firstOrCreate(['product_id' => $product->id], ['quantity' => 0]);
+        $item->increment('quantity');
+
+        return $cart->load('items.product');
+    }
+
+    public function decrement(Product $product): ?Cart
+    {
+        $cart = $this->find();
+        $item = $cart?->items()->where('product_id', $product->id)->first();
+
+        if ($item) {
+            $item->quantity > 1 ? $item->decrement('quantity') : $item->delete();
+        }
+
+        return $cart?->load('items.product');
+    }
+
+    public function remove(Product $product): ?Cart
+    {
+        $cart = $this->find();
+        $cart?->items()->where('product_id', $product->id)->delete();
+
+        return $cart?->load('items.product');
+    }
+
+    /**
+     * Turn the cart into a pending order. Prices are copied from the products
+     * at this moment and the total is computed here, never taken from the client.
+     *
+     * @param array{customer_name: string, customer_whatsapp: string, customer_phone?: ?string, fulfillment: string|Fulfillment, delivery_address?: ?string, notes?: ?string} $customer
+     */
+    public function checkout(Cart $cart, array $customer): Order
+    {
+        $cart->load('items.product');
+        $items = $cart->items->filter(fn (CartItem $item) => $item->product !== null);
+
+        if ($items->isEmpty()) {
+            throw new RuntimeException('Cannot checkout an empty cart.');
+        }
+
+        $order = DB::transaction(function () use ($cart, $items, $customer) {
+            $subtotal = $items->sum(fn (CartItem $item) => $item->lineTotal());
+            $deliveryFee = 0;
+            $fulfillment = $customer['fulfillment'] instanceof Fulfillment
+                ? $customer['fulfillment']
+                : Fulfillment::from($customer['fulfillment']);
+
+            $order = Order::create([
+                'user_id' => $cart->user_id ?? Auth::id(),
+                'cart_id' => $cart->id,
+                'customer_name' => $customer['customer_name'],
+                'customer_whatsapp' => $customer['customer_whatsapp'],
+                'customer_phone' => $customer['customer_phone'] ?? null,
+                'fulfillment' => $fulfillment,
+                'delivery_address' => $fulfillment === Fulfillment::DELIVERY ? ($customer['delivery_address'] ?? null) : null,
+                'notes' => $customer['notes'] ?? null,
+                'subtotal' => $subtotal,
+                'delivery_fee' => $deliveryFee,
+                'total' => $subtotal + $deliveryFee,
+            ]);
+
+            $order->items()->createMany($items->map(fn (CartItem $item) => [
+                'product_id' => $item->product_id,
+                'product_name' => $item->product->name,
+                'unit_price' => $item->unitPrice(),
+                'quantity' => $item->quantity,
+                'line_total' => $item->lineTotal(),
+            ])->values()->all());
+
+            $cart->update(['status' => CartStatus::CONVERTED]);
+
+            return $order;
+        });
+
+        session()->forget(self::SESSION_KEY);
+
+        return $order;
+    }
+
+    private function resolve(bool $create): ?Cart
+    {
+        $user = Auth::user();
+        $sessionCart = $this->sessionCart();
+
+        if ($user) {
+            $cart = Cart::where('user_id', $user->id)
+                ->where('status', CartStatus::ACTIVE)
+                ->latest()
+                ->first();
+
+            // A guest cart from before login: attach it, or merge it into the user's cart.
+            if ($sessionCart && $sessionCart->user_id === null) {
+                if ($cart) {
+                    $this->merge($sessionCart, $cart);
+                } else {
+                    $sessionCart->update(['user_id' => $user->id]);
+                    $cart = $sessionCart;
+                }
+            } elseif ($sessionCart && $sessionCart->user_id === $user->id) {
+                $cart ??= $sessionCart;
+            }
+
+            if (! $cart && $create) {
+                $cart = Cart::create(['user_id' => $user->id]);
+            }
+        } else {
+            $cart = $sessionCart && $sessionCart->user_id === null ? $sessionCart : null;
+
+            if (! $cart && $create) {
+                $cart = Cart::create();
+            }
+        }
+
+        if (! $cart) {
+            session()->forget(self::SESSION_KEY);
+
+            return null;
+        }
+
+        session([self::SESSION_KEY => $cart->id]);
+
+        return $cart->load('items.product');
+    }
+
+    private function sessionCart(): ?Cart
+    {
+        $id = session(self::SESSION_KEY);
+
+        return $id
+            ? Cart::whereKey($id)->where('status', CartStatus::ACTIVE)->first()
+            : null;
+    }
+
+    private function merge(Cart $from, Cart $into): void
+    {
+        DB::transaction(function () use ($from, $into) {
+            foreach ($from->items as $item) {
+                $target = $into->items()->firstOrCreate(['product_id' => $item->product_id], ['quantity' => 0]);
+                $target->increment('quantity', $item->quantity);
+            }
+
+            $from->items()->delete();
+            $from->update(['status' => CartStatus::ABANDONED]);
+        });
+    }
+}

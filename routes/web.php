@@ -32,4 +32,4 @@ Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(func
     Route::resource('roles', RoleController::class)->except(['create', 'show', 'edit']);
 });
 
-require_once __DIR__ . '/auth.php';
+require __DIR__ . '/auth.php';
