@@ -11,6 +11,7 @@ use App\Services\StockService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -29,7 +30,7 @@ class ProductsController extends Controller
         return view('pages.admin.products.stock', ['product' => $product]);
     }
 
-    #[Middleware('permission:products.store')]
+    #[Middleware('permission:products.create')]
     public function create(): View
     {
         return view('pages.admin.products.create', [
@@ -37,7 +38,7 @@ class ProductsController extends Controller
         ]);
     }
 
-    #[Middleware('permission:products.store')]
+    #[Middleware('permission:products.create')]
     public function store(StoreRequest $request, StockService $stock): RedirectResponse
     {
         $inputs         = $request->validated();
@@ -48,7 +49,7 @@ class ProductsController extends Controller
 
         DB::transaction(function () use ($inputs, $initialStock, $stock) {
             $product = Product::create($inputs);
-            $stock->initialize($product, $initialStock, auth()->user());
+            $stock->initialize($product, $initialStock, Auth::user());
         });
 
         return to_route('products.index')->with('success', __('messages.products.created'));

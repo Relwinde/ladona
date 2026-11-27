@@ -1,9 +1,11 @@
 @extends('livewire.elements.admin.data-table')
 
 @section('new-entry')
-    <a href="{{ route('products.create') }}" class="btn btn-alt-primary">
-        Nouveau produit
-    </a>
+    @can('products.create')
+        <a href="{{ route('products.create') }}" class="btn btn-alt-primary">
+            Nouveau produit
+        </a>
+    @endcan
 @endsection
 
 @section('tbody-content')
@@ -26,21 +28,27 @@
             </td>
             <td>{{ $product->created_at->format('d-m-Y') }}</td>
             <td>
-                <a href="{{ route('products.stock', $product) }}" class="mt-1 btn btn-sm btn-alt-success mr-2">
-                    <i class="fa fa-boxes"></i>
-                    <span>Stock</span>
-                </a>
-                <a href="{{ route('products.edit', $product) }}" class="mt-1 btn btn-sm btn-alt-info mr-2">
-                    <i class="fa fa-pen-alt"></i>
-                    <span>Modifier</span>
-                </a>
-                <button type="button" class="mt-1 btn btn-sm btn-alt-danger" data-toggle="modal"
-                    data-target="#delete-product-modal-{{ $product->id }}">
-                    <i class="fa fa-trash-alt"></i>
-                    <span>Supprimer</span>
-                </button>
+                <div>
+                    <a href="{{ route('products.stock', $product) }}" class="mt-1 btn btn-sm btn-alt-success mr-2">
+                        <i class="fa fa-boxes"></i>
+                        <span>Stock</span>
+                    </a>
+                    
+                    @can('products.update')
+                        <a href="{{ route('products.edit', $product) }}" class="mt-1 btn btn-sm btn-alt-info mr-2">
+                            <i class="fa fa-pen-alt"></i>
+                            <span>Modifier</span>
+                        </a>
+                    @else
+                        <span> - </span>
+                    @endcan
 
-                <x-products.delete-modal :product="$product" />
+                    @can('products.delete')
+                        <x-products.delete-modal :product="$product" />
+                    @else
+                        <span> - </span>
+                    @endcan
+                </div>
             </td>
         </tr>
     @empty

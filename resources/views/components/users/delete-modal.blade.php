@@ -1,5 +1,10 @@
 @props(['user'])
 
+<button class="mt-1 btn btn-sm btn-alt-danger" data-toggle="modal" data-target="#delete-form-modal-{{ $user->id }}">
+    <i class="fa fa-trash-alt"></i>
+    <span>Supprimer</span>
+</button>
+
 <div class="modal fade" id="delete-form-modal-{{ $user->id }}" tabindex="-1" role="dialog"
     aria-labelledby="delete-form-modal-{{ $user->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-popout" role="form">

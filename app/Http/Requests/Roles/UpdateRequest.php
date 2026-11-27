@@ -29,12 +29,20 @@ class UpdateRequest extends FormRequest
             'permissions' => ['bail', 'required', 'array'],
         ];
     }
+
+    #[Override]
+    public function messages()
+    {
+        return [
+            ...parent::messages(),
+            'permissions.required' => __('Vous dévez assigner au moins une permission à ce rôle'),
+        ];
+    }
     
     #[Override]
     public function failedValidation(Validator $validator)
     {
         session()->flash('target_modal', 'update-form-modal-' . $this->role);
-
         return parent::failedValidation($validator);
     }
 }

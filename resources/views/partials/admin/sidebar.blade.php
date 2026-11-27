@@ -35,52 +35,51 @@
 
                  @can('orders.view')
                      <li class="nav-main-item">
-                        <a @class([
-                             'nav-main-link',
-                             'active' => Request::routeIs('orders.*'),
-                         ]) href="{{ route('orders.index') }}">
-                            <i class="nav-main-link-icon si si-basket"></i>
-                            <span class="nav-main-link-name">Commandes</span>
-                        </a>
+                         <a @class(['nav-main-link', 'active' => Request::routeIs('orders.*')]) href="{{ route('orders.index') }}">
+                             <i class="nav-main-link-icon si si-basket"></i>
+                             <span class="nav-main-link-name">Commandes</span>
+                         </a>
                      </li>
                  @endcan
 
-                 <li class="nav-main-item">
-                    <a @class([
-                         'nav-main-link',
-                         'active' => Request::routeIs('users.*'),
-                     ]) href="{{ route('users.index') }}">
-                        <i class="nav-main-link-icon si si-users"></i>
-                        <span class="nav-main-link-name">Utilisateurs</span>
-                    </a>
-                 </li>
+                 @can('users.view')
+                     <li class="nav-main-item">
+                         <a @class(['nav-main-link', 'active' => Request::routeIs('users.*')]) href="{{ route('users.index') }}">
+                             <i class="nav-main-link-icon si si-users"></i>
+                             <span class="nav-main-link-name">Utilisateurs</span>
+                         </a>
+                     </li>
+                 @endcan
 
-                 <li class="nav-main-item">
-                    <a @class([
-                         'nav-main-link',
-                         'active' => Request::routeIs('products.*'),
-                     ]) href="{{ route('products.index') }}">
-                        <i class="nav-main-link-icon si si-bag"></i>
-                        <span class="nav-main-link-name">Produits</span>
-                    </a>
-                 </li>
+                 @can('products.view')
+                     <li class="nav-main-item">
+                         <a @class(['nav-main-link', 'active' => Request::routeIs('products.*')]) href="{{ route('products.index') }}">
+                             <i class="nav-main-link-icon si si-bag"></i>
+                             <span class="nav-main-link-name">Produits</span>
+                         </a>
+                     </li>
+                 @endcan
 
-                 <li class="nav-main-item">
-                    <a @class([
-                         'nav-main-link',
-                         'active' => Request::routeIs('categories.*'),
-                     ]) href="{{ route('categories.index') }}">
-                        <i class="nav-main-link-icon si si-tag"></i>
-                        <span class="nav-main-link-name">Catégories</span>
-                    </a>
-                 </li>
+                 @can('categories.view')
+                     <li class="nav-main-item">
+                         <a @class([
+                             'nav-main-link',
+                             'active' => Request::routeIs('categories.*'),
+                         ]) href="{{ route('categories.index') }}">
+                             <i class="nav-main-link-icon si si-tag"></i>
+                             <span class="nav-main-link-name">Catégories</span>
+                         </a>
+                     </li>
+                 @endcan
 
-                 <li class="nav-main-item">
-                    <a @class(['nav-main-link', 'active' => Request::routeIs('roles.*')]) href="{{ route('roles.index') }}">
-                        <i class="nav-main-link-icon si si-lock"></i>
-                        <span class="nav-main-link-name">Rôles &amp; permissions</span>
-                    </a>
-                 </li>
+                 @can('roles.view')
+                     <li class="nav-main-item">
+                         <a @class(['nav-main-link', 'active' => Request::routeIs('roles.*')]) href="{{ route('roles.index') }}">
+                             <i class="nav-main-link-icon si si-lock"></i>
+                             <span class="nav-main-link-name">Rôles &amp; permissions</span>
+                         </a>
+                     </li>
+                 @endcan
              </ul>
          </div>
          <!-- END Side Navigation -->

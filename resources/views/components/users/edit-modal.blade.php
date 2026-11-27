@@ -1,6 +1,12 @@
 @use('App\Enums\BuiltInRole')
 @props(['user', 'roles'])
 
+<button class="mt-1 btn btn-sm btn-alt-info mr-lg-2" data-toggle="modal"
+    data-target="#update-form-modal-{{ $user->id }}">
+    <i class="fa fa-pen-alt"></i>
+    <span>Modifier</span>
+</button>
+
 <div class="modal" id="update-form-modal-{{ $user->id }}" tabindex="-1" role="dialog"
     aria-labelledby="update-form-modal-{{ $user->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="form">
@@ -29,7 +35,7 @@
                                 @foreach ($roles as $role)
                                     <option value="{{ $role->name }}" @selected($user->roles->contains('id', $role->id))>
                                         {{ $role->name }}
-									</option>
+                                    </option>
                                 @endforeach
                             </select>
                             @error('role')
@@ -60,8 +66,8 @@
                         <div class="form-group">
                             <label for="email">Adresse email</label>
                             <input type="email" id="email" name="email"
-                                class="form-control @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}"
-                                autocomplete="off" required>
+                                class="form-control @error('email') is-invalid @enderror"
+                                value="{{ old('email', $user->email) }}" autocomplete="off" required>
                             @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -70,8 +76,8 @@
                         <div class="form-group mb-4">
                             <label for="phone">Numéro de téléphone</label>
                             <input type="tel" id="phone" name="phone"
-                                class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', $user->phone) }}"
-                                autocomplete="tel">
+                                class="form-control @error('phone') is-invalid @enderror"
+                                value="{{ old('phone', $user->phone) }}" autocomplete="tel">
                             @error('phone')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
