@@ -1,5 +1,10 @@
 @props(['category'])
 
+<button class="mt-1 btn btn-sm btn-alt-danger" data-toggle="modal" data-target="#delete-form-modal-{{ $category->id }}">
+    <i class="fa fa-trash-alt"></i>
+    <span>Supprimer</span>
+</button>
+
 <div class="modal fade" id="delete-form-modal-{{ $category->id }}" tabindex="-1" role="dialog"
     aria-labelledby="delete-form-modal-{{ $category->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-popout" role="form">
@@ -23,11 +28,14 @@
                         </div>
                         <div class="text-center">
                             <h3 class="h-3">Supprimer « {{ $category->name }} » ?</h3>
-                            <p>Les produits associés à cette catégorie seront également supprimés. Cette action est irréversible.</p>
+                            <p>Les produits associés à cette catégorie seront également supprimés. Cette action est
+                                irréversible.</p>
                         </div>
                     </div>
-                    <div class="block-content block-content-full d-flex justify-content-between align-items-center border-top">
-                        <button type="button" class="w-full btn btn-alt-primary mr-1" data-dismiss="modal">Fermer</button>
+                    <div
+                        class="block-content block-content-full d-flex justify-content-between align-items-center border-top">
+                        <button type="button" class="w-full btn btn-alt-primary mr-1"
+                            data-dismiss="modal">Fermer</button>
                         <button type="submit" class="w-full btn btn-danger">Confirmer la suppression</button>
                     </div>
                 </form>

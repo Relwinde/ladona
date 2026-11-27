@@ -26,20 +26,19 @@
                     </div>
                 @else
                     <div>
-                        <button class="mt-1 btn btn-sm btn-alt-info mr-lg-2" data-toggle="modal"
-                            data-target="#update-form-modal-{{ $role->id }}">
-                            <i class="fa fa-pen-alt"></i>
-                            <span>Modifier</span>
-                        </button>
-                        <button class="mt-1 btn btn-sm btn-alt-danger" data-toggle="modal"
-                            data-target="#delete-form-modal-{{ $role->id }}">
-                            <i class="fa fa-trash-alt"></i>
-                            <span>Supprimer</span>
-                        </button>
+                        @can('roles.update')
+                            <x-roles.edit-modal :role="$role" :permissions="$this->permissions" />
+                        @else
+                            <span> - </span>
+                        @endcan
+                        
+                        @can('roles.delete')
+                            <x-roles.delete-modal :role="$role" />
+                        @else
+                            <span> - </span>
+                        @endcan
                     </div>
 
-                    <x-roles.edit-modal :role="$role" :permissions="$this->permissions" />
-                    <x-roles.delete-modal :role="$role" />
                 @endif
             </td>
         </tr>

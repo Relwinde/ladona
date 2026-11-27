@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Roles;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 class StoreRequest extends FormRequest
 {
@@ -27,5 +29,21 @@ class StoreRequest extends FormRequest
             'name' => ['bail', 'required', 'string', 'min:2', 'max:255', Rule::unique('roles', 'name')],
             'permissions' => ['bail', 'required', 'array'],
         ];
+    }
+
+    #[Override]
+    public function messages()
+    {
+        return [
+            ...parent::messages(),
+            'permissions.required' => __('Vous dévez assigner au moins une permission à ce rôle'),
+        ];
+    }
+
+    #[Override]
+    public function failedValidation(Validator $validator)
+    {
+        session()->flash('target_modal', 'create-form-modal');
+        return parent::failedValidation($validator);
     }
 }

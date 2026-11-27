@@ -21,7 +21,7 @@ class ProductsController extends Controller
         return view('pages.admin.products.index');
     }
 
-    #[Middleware('permission:products.store')]
+    #[Middleware('permission:products.create')]
     public function create(): View
     {
         return view('pages.admin.products.create', [
@@ -29,7 +29,7 @@ class ProductsController extends Controller
         ]);
     }
 
-    #[Middleware('permission:products.store')]
+    #[Middleware('permission:products.create')]
     public function store(StoreRequest $request): RedirectResponse
     {
         $inputs         = $request->validated();

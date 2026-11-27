@@ -13,5 +13,9 @@
                 </label>
             </div>
         @endforeach
+
+        @error('permissions')
+            <div class="text-danger">{{ $message }}</div>
+        @enderror
     </div>
 </div>
