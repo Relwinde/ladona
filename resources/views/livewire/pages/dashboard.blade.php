@@ -1,10 +1,6 @@
-@extends('layouts.admin')
+@use('App\Enums\DashboardFilterBy')
 
-@section('meta')
-    <title>La Dona - Dashboard</title>
-@endsection
-
-@section('content')
+<div>
     <div class="bg-body-light">
         <div class="content content-full">
             <div
@@ -25,16 +21,16 @@
                         <button type="button" class="btn btn-sm btn-alt-primary" id="dropdown-analytics-overview"
                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="fa fa-fw fa-calendar-alt"></i>
-                            30 derniers jours
+                                {{ $this->filter->render() }}
                             <i class="fa fa-fw fa-angle-down"></i>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right font-size-sm"
                             aria-labelledby="dropdown-analytics-overview">
-                            <a class="dropdown-item font-w500" href="javascript:void(0)">Cette semaine</a>
-                            <a class="dropdown-item font-w500" href="javascript:void(0)">Semaine précédente</a>
-                            <div class="dropdown-divider"></div>
-                            <a class="dropdown-item font-w500" href="javascript:void(0)">Ce mois</a>
-                            <a class="dropdown-item font-w500" href="javascript:void(0)">Mois précédent</a>
+                            @foreach (DashboardFilterBy::cases() as $case)
+                                <button class="dropdown-item font-w500" wire:click="setFilterBy('{{ $case->value }}')">
+                                    {{ $case->render() }}
+                                </button>
+                            @endforeach
                         </div>
                     </div>
                 </div>
@@ -51,19 +47,22 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">0</dt>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['ordersCount'] }}</dt>
                             <dd class="text-muted mb-0">Commandes en cours</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
                             <i class="fa fa-shopping-cart font-size-h3 text-primary"></i>
                         </div>
                     </div>
-                    <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                        <a class="font-w500 d-flex align-items-center" href="javascript:void(0)">
-                            Voir les commandes
-                            <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
-                        </a>
-                    </div>
+
+                    @can('orders.view')
+                        <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('orders.index') }}">
+                                Voir les commandes
+                                <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             </div>
 
@@ -72,19 +71,22 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">{{ $customersCount }}</dt>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['customersCount'] }}</dt>
                             <dd class="text-muted mb-0">Nouveaux clients</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
                             <i class="fa fa-users font-size-h3 text-primary"></i>
                         </div>
                     </div>
-                    <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                        <a class="font-w500 d-flex align-items-center" href="{{ route('users.index') }}">
-                            Voir les utilisateurs
-                            <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
-                        </a>
-                    </div>
+
+                    @can('users.view')
+                        <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('users.index') }}">
+                                Voir les utilisateurs
+                                <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             </div>
 
@@ -93,19 +95,22 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">{{ $categoriesCount }}</dt>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['categoriesCount'] }}</dt>
                             <dd class="text-muted mb-0">Nombre de catégories</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
                             <i class="fa fa-tags font-size-h3 text-primary"></i>
                         </div>
                     </div>
-                    <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                        <a class="font-w500 d-flex align-items-center" href="{{ route('categories.index') }}">
-                            Voir les catégories
-                            <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
-                        </a>
-                    </div>
+
+                    @can('categories.view')
+                        <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('categories.index') }}">
+                                Voir les catégories
+                                <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             </div>
 
@@ -114,22 +119,24 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">{{ $productsCount }}</dt>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['productsCount'] }}</dt>
                             <dd class="text-muted mb-0">Nombre de produits</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
                             <i class="fa fa-tags font-size-h3 text-primary"></i>
                         </div>
                     </div>
-                    <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                        <a class="font-w500 d-flex align-items-center" href="{{ route('products.index') }}">
-                            Voir les produits
-                            <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
-                        </a>
-                    </div>
+
+                    @can('products.view')
+                        <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('products.index') }}">
+                                Voir les produits
+                                <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
+                            </a>
+                        </div>
+                    @endcan
                 </div>
             </div>
         </div>
     </div>
-    <!-- End of counts -->
-@endsection
+</div>

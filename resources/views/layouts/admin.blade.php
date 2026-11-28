@@ -59,6 +59,10 @@
     </style>
 
     @yield('meta')
+    
+    @isset($title)
+        <title>{{ 'La Dona | ' . $title }}</title>
+    @endisset
 </head>
 
 <body>
@@ -69,6 +73,12 @@
 
         <main id="main-container">
             @yield('content')
+            
+            {{-- Livewire slot --}}
+            @isset($slot)
+                {{ $slot }}
+            @endisset
+            {{-- End of Livewire slot --}}
         </main>
     </div>
 

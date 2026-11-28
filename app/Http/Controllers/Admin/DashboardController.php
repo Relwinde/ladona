@@ -1,8 +1,10 @@
 <?php
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -24,11 +26,13 @@ class DashboardController extends Controller
         $customersCount  = User::whereRelation('roles', 'name', 'Administrateur')->count();
         $categoriesCount = Category::count();
         $productsCount   = Product::count();
+        $ordersCount     = Order::where('status', OrderStatus::COMPLETED)->count();
 
         return compact(
             'customersCount',
             'categoriesCount',
             'productsCount',
+            'ordersCount',
         );
     }
 }
