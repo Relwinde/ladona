@@ -63,7 +63,8 @@
                                 </div>
                                 <div class="product-grid_wrapper">
                                     <div class="product-content">
-                                        <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
+                                        <h3 class="box-title">
+                                            <a class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
                                         </h3>
                                         <div class="product-category">{{ $product->category->name }}</div>
                                     </div>

@@ -123,7 +123,7 @@
                             <dd class="text-muted mb-0">Nombre de produits</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
-                            <i class="fa fa-tags font-size-h3 text-primary"></i>
+                            <i class="fa fa-shopping-bag font-size-h3 text-primary"></i>
                         </div>
                     </div>
 
