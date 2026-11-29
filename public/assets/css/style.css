@@ -32362,3 +32362,35 @@ span.select2-selection.select2-selection--single:focus {
 /*------------------- Faq -------------------*/
 
 /*# sourceMappingURL=style.css.map */
+
+/* ------------------- LA DONA : header compact ------------------- */
+.header-layout2 .header-top {
+  padding: 5px 0;
+  font-size: 14px;
+}
+.header-layout2 .header-logo,
+.header-layout2 .sticky-wrapper.sticky .header-logo {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.header-layout2 .main-menu > ul > li > a {
+  padding: 20px 0;
+  line-height: 28px;
+}
+.header-layout2 .header-button .th-btn {
+  padding: 14px 22px;
+}
+/* le fond blanc du logo suit la hauteur reelle de la barre */
+.header-layout2 .logo-bg,
+.header-layout2 .sticky-wrapper.sticky .logo-bg {
+  height: 100%;
+}
+@media (max-width: 991px) {
+  .header-layout2 .logo-bg,
+  .header-layout2 .sticky-wrapper.sticky .logo-bg {
+    height: 100%;
+  }
+  .header-layout2 .sticky-wrapper.sticky .menu-area {
+    padding: 0;
+  }
+}
