@@ -166,32 +166,38 @@
                 <!-- Last 2 Weeks -->
                 <!-- Sparkline Charts (.js-sparkline class is initialized in Helpers.sparkline() -->
                 <!-- For more info and examples you can check out http://omnipotent.net/jquery.sparkline/#s-about -->
+                @php($sparklineStats = $this->sparklineStats)
                 <div class="row row-deck flex-grow-1">
                     <div class="col-md-6 col-xl-12">
                         <div class="block block-rounded d-flex flex-column">
                             <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between">
                                 <dl class="mb-0">
-                                    <dt class="font-size-h2 font-w700">570</dt>
-                                    <dd class="text-muted mb-0">Total Orders</dd>
+                                    <dt class="font-size-h2 font-w700">{{ number_format($sparklineStats['orders']['total'], 0, ',', ' ') }}</dt>
+                                    <dd class="text-muted mb-0">Commandes sur 14 jours</dd>
                                 </dl>
                                 <div>
-                                    <div
-                                        class="d-inline-block px-2 py-1 rounded-lg font-size-sm font-w600 text-danger bg-danger-light">
-                                        <i class="fa fa-caret-down mr-1"></i>
-                                        2.2%
+                                    <div @class([
+                                        'd-inline-block px-2 py-1 rounded-lg font-size-sm font-w600',
+                                        'text-success bg-success-light' => $sparklineStats['orders']['trend']['direction'] === 'up',
+                                        'text-danger bg-danger-light' => $sparklineStats['orders']['trend']['direction'] === 'down',
+                                        'text-muted bg-body-light' => $sparklineStats['orders']['trend']['direction'] === 'flat',
+                                    ])>
+                                        <i class="fa {{ $sparklineStats['orders']['trend']['direction'] === 'flat' ? 'fa-minus' : 'fa-caret-' . $sparklineStats['orders']['trend']['direction'] }} mr-1"></i>
+                                        {{ number_format(abs($sparklineStats['orders']['trend']['change']), 1, ',', ' ') }}%
                                     </div>
                                 </div>
                             </div>
                             <div class="block-content p-1 text-center overflow-hidden">
                                 <!-- Sparkline Line: Orders -->
                                 <span class="js-sparkline" data-type="line"
-                                    data-points="[33,29,32,37,38,30,34,28,43,45,26,45,49,39]" data-width="100%"
-                                    data-height="70px" data-chart-range-min="20"
-                                    data-line-color="rgba(210, 108, 122, .4)"
-                                    data-fill-color="rgba(210, 108, 122, .15)" data-spot-color="transparent"
+                                    data-points="@json($sparklineStats['orders']['data'])" data-width="100%"
+                                    data-height="70px" data-chart-range-min="0"
+                                    data-line-color="{{ $sparklineStats['orders']['trend']['direction'] === 'up' ? 'rgba(70, 195, 123, .4)' : ($sparklineStats['orders']['trend']['direction'] === 'down' ? 'rgba(210, 108, 122, .4)' : 'rgba(108, 117, 125, .4)') }}"
+                                    data-fill-color="{{ $sparklineStats['orders']['trend']['direction'] === 'up' ? 'rgba(70, 195, 123, .15)' : ($sparklineStats['orders']['trend']['direction'] === 'down' ? 'rgba(210, 108, 122, .15)' : 'rgba(108, 117, 125, .15)') }}" data-spot-color="transparent"
                                     data-min-spot-color="transparent" data-max-spot-color="transparent"
-                                    data-highlight-spot-color="#D26C7A" data-highlight-line-color="#D26C7A"
-                                    data-tooltip-suffix="Orders" wire:ignore></span>
+                                    data-highlight-spot-color="{{ $sparklineStats['orders']['trend']['direction'] === 'up' ? '#46C37B' : ($sparklineStats['orders']['trend']['direction'] === 'down' ? '#D26C7A' : '#6C757D') }}"
+                                    data-highlight-line-color="{{ $sparklineStats['orders']['trend']['direction'] === 'up' ? '#46C37B' : ($sparklineStats['orders']['trend']['direction'] === 'down' ? '#D26C7A' : '#6C757D') }}"
+                                    data-tooltip-suffix=" commandes" wire:ignore></span>
                             </div>
                         </div>
                     </div>
@@ -199,26 +205,33 @@
                         <div class="block block-rounded d-flex flex-column">
                             <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between">
                                 <dl class="mb-0">
-                                    <dt class="font-size-h2 font-w700">$5,234.21</dt>
-                                    <dd class="text-muted mb-0">Total Earnings</dd>
+                                    <dt class="font-size-h2 font-w700">{{ number_format($sparklineStats['revenue']['total'], 0, ',', ' ') }} XOF</dt>
+                                    <dd class="text-muted mb-0">Recettes sur 14 jours</dd>
                                 </dl>
                                 <div>
-                                    <div
-                                        class="d-inline-block px-2 py-1 rounded-lg font-size-sm font-w600 text-success bg-success-light">
-                                        <i class="fa fa-caret-up mr-1"></i>
-                                        4.2%
+                                    <div @class([
+                                        'd-inline-block px-2 py-1 rounded-lg font-size-sm font-w600',
+                                        'text-success bg-success-light' => $sparklineStats['revenue']['trend']['direction'] === 'up',
+                                        'text-danger bg-danger-light' => $sparklineStats['revenue']['trend']['direction'] === 'down',
+                                        'text-muted bg-body-light' => $sparklineStats['revenue']['trend']['direction'] === 'flat',
+                                    ])>
+                                        <i class="fa {{ $sparklineStats['revenue']['trend']['direction'] === 'flat' ? 'fa-minus' : 'fa-caret-' . $sparklineStats['revenue']['trend']['direction'] }} mr-1"></i>
+                                        {{ number_format(abs($sparklineStats['revenue']['trend']['change']), 1, ',', ' ') }}%
                                     </div>
                                 </div>
                             </div>
-                            <div class="block-content p-1 text-center oveflow-hidden">
+                            <div class="block-content p-1 text-center overflow-hidden">
                                 <!-- Sparkline Line: Earnings -->
                                 <span class="js-sparkline" data-type="line"
-                                    data-points="[716,1185,750,1365,956,890,1200,968,1158,1025,920,1190,720,1352]"
-                                    data-width="100%" data-height="70px" data-chart-range-min="300"
-                                    data-line-color="rgba(70,195,123, .4)" data-fill-color="rgba(70,195,123, .15)"
+                                    data-points="@json($sparklineStats['revenue']['data'])"
+                                    data-width="100%" data-height="70px" data-chart-range-min="0"
+                                    data-line-color="{{ $sparklineStats['revenue']['trend']['direction'] === 'up' ? 'rgba(70, 195, 123, .4)' : ($sparklineStats['revenue']['trend']['direction'] === 'down' ? 'rgba(210, 108, 122, .4)' : 'rgba(108, 117, 125, .4)') }}"
+                                    data-fill-color="{{ $sparklineStats['revenue']['trend']['direction'] === 'up' ? 'rgba(70, 195, 123, .15)' : ($sparklineStats['revenue']['trend']['direction'] === 'down' ? 'rgba(210, 108, 122, .15)' : 'rgba(108, 117, 125, .15)') }}"
                                     data-spot-color="transparent" data-min-spot-color="transparent"
-                                    data-max-spot-color="transparent" data-highlight-spot-color="#46C37B"
-                                    data-highlight-line-color="#46C37B" data-tooltip-prefix="$" wire:ignore></span>
+                                    data-max-spot-color="transparent"
+                                    data-highlight-spot-color="{{ $sparklineStats['revenue']['trend']['direction'] === 'up' ? '#46C37B' : ($sparklineStats['revenue']['trend']['direction'] === 'down' ? '#D26C7A' : '#6C757D') }}"
+                                    data-highlight-line-color="{{ $sparklineStats['revenue']['trend']['direction'] === 'up' ? '#46C37B' : ($sparklineStats['revenue']['trend']['direction'] === 'down' ? '#D26C7A' : '#6C757D') }}"
+                                    data-tooltip-prefix="" data-tooltip-suffix=" XOF" wire:ignore></span>
                             </div>
                         </div>
                     </div>

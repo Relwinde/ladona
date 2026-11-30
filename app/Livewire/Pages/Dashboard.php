@@ -54,6 +54,73 @@ class Dashboard extends Component
     }
 
     /**
+     * Daily orders and paid revenue for the last 14 days, with a week-over-week trend.
+     */
+    #[Computed]
+    public function sparklineStats(): array
+    {
+        $today = now()->startOfDay();
+        $start = $today->copy()->subDays(13);
+        $end = $today->copy()->endOfDay();
+
+        $ordersByDay = Order::query()
+            ->whereBetween('created_at', [$start, $end])
+            ->selectRaw('DATE(created_at) as day, COUNT(*) as total')
+            ->groupByRaw('DATE(created_at)')
+            ->pluck('total', 'day');
+
+        $revenueByDay = Payment::query()
+            ->where('status', PaymentStatus::SUCCESS)
+            ->whereNotNull('paid_at')
+            ->whereBetween('paid_at', [$start, $end])
+            ->selectRaw('DATE(paid_at) as day, SUM(amount) as total')
+            ->groupByRaw('DATE(paid_at)')
+            ->pluck('total', 'day');
+
+        $days = collect(range(0, 13))->map(
+            fn (int $offset) => $start->copy()->addDays($offset)->toDateString(),
+        );
+
+        $orders = $days->map(fn (string $day) => (int) ($ordersByDay[$day] ?? 0))->all();
+        $revenue = $days->map(fn (string $day) => (int) ($revenueByDay[$day] ?? 0))->all();
+
+        return [
+            'orders' => [
+                'data' => $orders,
+                'total' => array_sum($orders),
+                'trend' => $this->weekOverWeekTrend($orders),
+            ],
+            'revenue' => [
+                'data' => $revenue,
+                'total' => array_sum($revenue),
+                'trend' => $this->weekOverWeekTrend($revenue),
+            ],
+        ];
+    }
+
+    /**
+     * @param array<int, int> $dailyValues
+     * @return array{change: float, direction: string}
+     */
+    private function weekOverWeekTrend(array $dailyValues): array
+    {
+        $previousWeek = array_sum(array_slice($dailyValues, 0, 7));
+        $currentWeek = array_sum(array_slice($dailyValues, 7, 7));
+        $change = $previousWeek === 0
+            ? ($currentWeek === 0 ? 0 : 100)
+            : (($currentWeek - $previousWeek) / $previousWeek) * 100;
+
+        return [
+            'change' => $change,
+            'direction' => match (true) {
+                $change > 0 => 'up',
+                $change < 0 => 'down',
+                default => 'flat',
+            },
+        ];
+    }
+
+    /**
      * Comparative chart of the two weeks earnings datasets
      */
     #[Computed]
@@ -84,19 +151,6 @@ class Dashboard extends Component
                 'data'            => $earnings['prevWeekData'],
             ],
         ];
-    }
-
-    /**
-     * The two weeks combined earnings chart data
-     */
-    #[Computed]
-    public function combinedEarningsChartDatasets()
-    {
-        $arr = $this->getThisAndPrevWeekEarnings();
-        $earnings = collect([...$arr['thisWeekData'], ...$arr['prevWeekData']]);
-
-        $avg = $earnings->avg();
-        // NOTE: Work in progress
     }
 
     public function reloadBaseChart(): void
