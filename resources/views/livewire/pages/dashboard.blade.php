@@ -95,18 +95,18 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">{{ $this->counts['categoriesCount'] }}</dt>
-                            <dd class="text-muted mb-0">Nombre total de catégories</dd>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['activeCustomersCount'] }}</dt>
+                            <dd class="text-muted mb-0">Clients actifs</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
-                            <i class="fa fa-tags font-size-h3 text-primary"></i>
+                            <i class="fa fa-users font-size-h3 text-primary"></i>
                         </div>
                     </div>
 
-                    @can('categories.view')
+                    @can('users.view')
                         <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                            <a class="font-w500 d-flex align-items-center" href="{{ route('categories.index') }}">
-                                Voir les catégories
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('users.index') }}">
+                                Voir les utilisateurs
                                 <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
                             </a>
                         </div>
@@ -119,18 +119,18 @@
                     <div
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
-                            <dt class="font-size-h2 font-w700">{{ $this->counts['productsCount'] }}</dt>
-                            <dd class="text-muted mb-0">Nombre de produits</dd>
+                            <dt class="font-size-h2 font-w700">{{ $this->counts['completedOrdersCount'] }}</dt>
+                            <dd class="text-muted mb-0">Commandes abouties</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
-                            <i class="fa fa-shopping-bag font-size-h3 text-primary"></i>
+                            <i class="fa fa-check-circle font-size-h3 text-primary"></i>
                         </div>
                     </div>
 
-                    @can('products.view')
+                    @can('orders.view')
                         <div class="block-content block-content-full block-content-sm bg-body-light font-size-sm">
-                            <a class="font-w500 d-flex align-items-center" href="{{ route('products.index') }}">
-                                Voir les produits
+                            <a class="font-w500 d-flex align-items-center" href="{{ route('orders.index') }}">
+                                Voir les commandes
                                 <i class="fa fa-arrow-alt-circle-right ml-1 opacity-25 font-size-base"></i>
                             </a>
                         </div>
