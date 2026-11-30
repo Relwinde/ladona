@@ -169,12 +169,12 @@ class Dashboard extends Component
 
     private function getWeekChartData(CarbonInterface $start): array
     {
-        $date = $start->startOfWeek();
+        $date = $start->copy()->startOfWeek();
         $data = [];
 
         for ($i = 0; $i < 7; $i++) {
             $data[] = $this->getDailyEarning($date);
-            $date   = now()->startOfWeek()->next($i);
+            $date->addDay();
         }
 
         return $data;
