@@ -31,8 +31,11 @@
                             <label for="firstname">Prénom</label>
                             <input type="text" id="firstname" name="firstname"
                                 class="form-control @error('firstname') is-invalid @enderror"
-                                value="{{ old('firstname', auth()->user()->firstname) }}" autocomplete="given-name" required>
-                            @error('firstname') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                value="{{ old('firstname', auth()->user()->firstname) }}" autocomplete="given-name"
+                                required>
+                            @error('firstname')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group">
@@ -40,7 +43,9 @@
                             <input type="text" id="lastname" name="lastname"
                                 class="form-control @error('lastname') is-invalid @enderror"
                                 value="{{ old('lastname', auth()->user()->lastname) }}" autocomplete="family-name" required>
-                            @error('lastname') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            @error('lastname')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group">
@@ -48,7 +53,9 @@
                             <input type="email" id="email" name="email"
                                 class="form-control @error('email') is-invalid @enderror"
                                 value="{{ old('email', auth()->user()->email) }}" autocomplete="email" required>
-                            @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group mb-4">
@@ -56,7 +63,9 @@
                             <input type="tel" id="phone" name="phone"
                                 class="form-control @error('phone') is-invalid @enderror"
                                 value="{{ old('phone', auth()->user()->phone) }}" autocomplete="tel">
-                            @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            @error('phone')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <button type="submit" class="th-btn">Enregistrer mes informations</button>
@@ -78,15 +87,19 @@
                             <input type="password" id="current_password" name="current_password"
                                 class="form-control @error('current_password') is-invalid @enderror"
                                 autocomplete="current-password" required>
-                            @error('current_password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                            @error('current_password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group">
                             <label for="password">Nouveau mot de passe</label>
                             <input type="password" id="password" name="password"
-                                class="form-control @error('password') is-invalid @enderror"
-                                autocomplete="new-password" required>
-                            @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                class="form-control @error('password') is-invalid @enderror" autocomplete="new-password"
+                                required>
+                            @error('password')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
 
                         <div class="form-group mb-4">
@@ -105,14 +118,37 @@
                     <h2 class="h-4 mb-1">Mes commandes</h2>
                     <p class="mb-4">Retrouvez ici l’historique de vos commandes.</p>
 
-                    @forelse ($orders as $order)
-                        {{-- L'historique sera affiché ici lorsque les commandes seront enregistrées. --}}
-                    @empty
-                        <div class="text-center py-4">
-                            <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
-                            <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
-                        </div>
-                    @endforelse
+                    <div style="overflow-x: scroll;">
+                        <table>
+                            <thead>
+                                <th>Référence</th>
+                                <th>Mode</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Passé le</th>
+                            </thead>
+
+                            <tbody>
+                                @forelse ($orders as $order)
+                                    <td class="font-w600">{{ $order->reference }}</td>
+                                    <td>{{ $order->fulfillment->render() }}</td>
+                                    <td>{{ $order->fulfillment->render() }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ $order->status->badge() }}">{{ $order->status->render() }}</span>
+                                    </td>
+                                    <td class="text-nowrap">{{ number_format($order->total, 0, ',', ' ') }} FCFA</td>
+                                    <td class="text-nowrap">{{ $order->created_at->format('d-m-Y à H:i') }}</td>
+                                @empty
+                                    <td colspan="5">
+                                        <div class="w-full text-center py-4">
+                                            <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
+                                            <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
+                                        </div>
+                                    </td>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
             </div>
         </div>

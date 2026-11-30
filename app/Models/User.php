@@ -53,7 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * Return the authenticated user home page path
      */
     public function getHomePath(): string {
-        return $this->hasRole('Administrateur') ? '/admin' : '/profile';
+        return $this->hasRole('Client') ? '/profile' : '/admin';
     }
 
     public function getFullnameAttribute(): string {

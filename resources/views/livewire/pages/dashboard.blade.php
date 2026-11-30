@@ -21,7 +21,7 @@
                         <button type="button" class="btn btn-sm btn-alt-primary" id="dropdown-analytics-overview"
                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="fa fa-fw fa-calendar-alt"></i>
-                                {{ $this->filter->render() }}
+                            {{ $this->filter->render() }}
                             <i class="fa fa-fw fa-angle-down"></i>
                         </button>
                         <div class="dropdown-menu dropdown-menu-right font-size-sm"
@@ -96,7 +96,7 @@
                         class="block-content block-content-full flex-grow-1 d-flex justify-content-between align-items-center">
                         <dl class="mb-0">
                             <dt class="font-size-h2 font-w700">{{ $this->counts['categoriesCount'] }}</dt>
-                            <dd class="text-muted mb-0">Nombre de catégories</dd>
+                            <dd class="text-muted mb-0">Nombre total de catégories</dd>
                         </dl>
                         <div class="item item-rounded bg-body">
                             <i class="fa fa-tags font-size-h3 text-primary"></i>
@@ -138,5 +138,157 @@
                 </div>
             </div>
         </div>
+
+        <!-- End Overview -->
+
+        <!-- Statistics -->
+
+        <div class="row">
+            <div class="col-xl-8 d-flex flex-column">
+                <!-- Earnings Summary -->
+                <div class="block block-rounded flex-grow-1 d-flex flex-column">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Resumé comparatif des récettes</h3>
+                        <div class="block-options">
+                            <button type="button" class="btn-block-option" data-toggle="block-option"
+                                data-action="state_toggle" data-action-mode="demo" wire:click.prevent="reloadBaseChart">
+                                <i class="si si-refresh"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="block-content block-content-full flex-grow-1 d-flex align-items-center">
+                        <canvas id="chart" wire:ignore></canvas>
+                    </div>
+                </div>
+                <!-- END Earnings Summary -->
+            </div>
+            <div class="col-xl-4 d-flex flex-column">
+                <!-- Last 2 Weeks -->
+                <!-- Sparkline Charts (.js-sparkline class is initialized in Helpers.sparkline() -->
+                <!-- For more info and examples you can check out http://omnipotent.net/jquery.sparkline/#s-about -->
+                <div class="row row-deck flex-grow-1">
+                    <div class="col-md-6 col-xl-12">
+                        <div class="block block-rounded d-flex flex-column">
+                            <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between">
+                                <dl class="mb-0">
+                                    <dt class="font-size-h2 font-w700">570</dt>
+                                    <dd class="text-muted mb-0">Total Orders</dd>
+                                </dl>
+                                <div>
+                                    <div
+                                        class="d-inline-block px-2 py-1 rounded-lg font-size-sm font-w600 text-danger bg-danger-light">
+                                        <i class="fa fa-caret-down mr-1"></i>
+                                        2.2%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="block-content p-1 text-center overflow-hidden">
+                                <!-- Sparkline Line: Orders -->
+                                <span class="js-sparkline" data-type="line"
+                                    data-points="[33,29,32,37,38,30,34,28,43,45,26,45,49,39]" data-width="100%"
+                                    data-height="70px" data-chart-range-min="20"
+                                    data-line-color="rgba(210, 108, 122, .4)"
+                                    data-fill-color="rgba(210, 108, 122, .15)" data-spot-color="transparent"
+                                    data-min-spot-color="transparent" data-max-spot-color="transparent"
+                                    data-highlight-spot-color="#D26C7A" data-highlight-line-color="#D26C7A"
+                                    data-tooltip-suffix="Orders" wire:ignore></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-12">
+                        <div class="block block-rounded d-flex flex-column">
+                            <div class="block-content block-content-full flex-grow-1 d-flex justify-content-between">
+                                <dl class="mb-0">
+                                    <dt class="font-size-h2 font-w700">$5,234.21</dt>
+                                    <dd class="text-muted mb-0">Total Earnings</dd>
+                                </dl>
+                                <div>
+                                    <div
+                                        class="d-inline-block px-2 py-1 rounded-lg font-size-sm font-w600 text-success bg-success-light">
+                                        <i class="fa fa-caret-up mr-1"></i>
+                                        4.2%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="block-content p-1 text-center oveflow-hidden">
+                                <!-- Sparkline Line: Earnings -->
+                                <span class="js-sparkline" data-type="line"
+                                    data-points="[716,1185,750,1365,956,890,1200,968,1158,1025,920,1190,720,1352]"
+                                    data-width="100%" data-height="70px" data-chart-range-min="300"
+                                    data-line-color="rgba(70,195,123, .4)" data-fill-color="rgba(70,195,123, .15)"
+                                    data-spot-color="transparent" data-min-spot-color="transparent"
+                                    data-max-spot-color="transparent" data-highlight-spot-color="#46C37B"
+                                    data-highlight-line-color="#46C37B" data-tooltip-prefix="$" wire:ignore></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- END Last 2 Weeks -->
+            </div>
+        </div>
+
+        <!-- End statistics -->
     </div>
 </div>
+
+
+@once
+    @push('scripts')
+        <script src="{{ asset('assets/admin/js/plugins/chart.js/Chart.bundle.min.js') }}"></script>
+        <script src="{{ asset('assets/admin/js/plugins/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
+    @endpush
+
+
+    @push('scripts')
+        <script>
+            class DashboardChart {
+                static init(datasets) {
+                    Chart.defaults.global.defaultFontColor = '#495057';
+                    Chart.defaults.scale.gridLines.color = 'transparent';
+                    Chart.defaults.scale.gridLines.zeroLineColor = 'transparent';
+                    Chart.defaults.scale.ticks.beginAtZero = true;
+                    Chart.defaults.global.elements.line.borderWidth = 0;
+                    Chart.defaults.global.elements.point.radius = 0;
+                    Chart.defaults.global.elements.point.hoverRadius = 0;
+                    Chart.defaults.global.tooltips.cornerRadius = 3;
+                    Chart.defaults.global.legend.labels.boxWidth = 12;
+
+                    new Chart(
+                        jQuery('#chart'), {
+                            type: 'bar',
+                            data: {
+                                labels: ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'],
+                                datasets: @json($this->baseChartDatasets),
+                            },
+                            options: {
+                                tooltips: {
+                                    intersect: false,
+                                    callbacks: {
+                                        label: function(tooltipItems, data) {
+                                            return `${data.datasets[tooltipItems.datasetIndex].label}: ${tooltipItems.yLabel} XOF`;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    );
+                }
+            }
+
+            jQuery(() => {
+                const chart = DashboardChart.init();
+
+                One.helpers(['sparkline']);
+
+                Livewire.on('chart-updated', (params) => {
+                    const datasets = params[0];
+
+                    if (datasets) {
+                        chart.data.datasets = datasets;
+                        chart.update();
+                    }
+                });
+            });
+        </script>
+    @endpush
+@endonce

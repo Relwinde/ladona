@@ -27,6 +27,13 @@ return [
 		'notFound' => 'La catégorie n\'existe plus.',
 	],
 
+	'deliveryAddresses' => [
+		'created' => 'Le lieu de livraison a été ajouté avec succès.',
+		'updated' => 'Le lieu de livraison a été modifié avec succès.',
+		'deleted' => 'Le lieu de livraison a été supprimé avec succès.',
+		'notFound' => 'Le lieu de livraison n’existe plus.',
+	],
+
 	'products' => [
 		'created' => 'Le produit a été enregistré avec succès.',
 		'deleted' => 'Le produit a été supprimé avec succès.',
