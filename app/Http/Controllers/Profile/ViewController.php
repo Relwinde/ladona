@@ -16,9 +16,8 @@ class ViewController extends Controller
         if ($request->user()->hasRole('Administrateur')) {
             return to_route('admin.dashboard');
         }
-
-        // Replaces it with actual current user orders
-        $orders = [];
+        
+        $orders = $request->user()->orders;
 
         return view('pages.profile', compact('orders'));
     }

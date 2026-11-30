@@ -14,10 +14,13 @@ class DataTable extends Component
 {
     use WithPagination;
 
+    /**
+     * The actual Model to query from
+     */
     public string $model;
 
     /**
-     * List of datatable columns. Note that sortable
+     * List of the datatable columns. Note that sortable
      * is considered false if not specified.
      * @var array<string, array<string, string|bool>>
      */
@@ -27,23 +30,24 @@ class DataTable extends Component
     ];
 
     /**
-     * Array listing the relations to count when querying
+     * Array listing the relations to count when querying.
      * @var array<int, string>
      */
     public array $withCounts = [];
 
     /**
-     * Array listing the relations to return when querying
+     * Array listing the relations to return when querying.
      */
     public array $withRelations = [];
 
     /**
+     * List of the Model attributes to apply search query on.
      * @var array<int, string>
      */
     public array $searchAttrs = [];
 
     /**
-     * The datatable parent page url path
+     * The datatable parent page url path.
      */
     public string $path = '/';
 

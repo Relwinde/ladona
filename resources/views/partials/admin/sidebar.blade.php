@@ -80,6 +80,30 @@
                          </a>
                      </li>
                  @endcan
+
+                 <li @class([
+                     'nav-main-item',
+                     'open' => Request::routeIs('delivery_addresses.*'),
+                 ])>
+                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
+                         aria-expanded="{{ Request::routeIs('delivery_addresses.*') ? true : false }}"
+                         href="javascript::void()">
+                         <i class="nav-main-link-icon si si-settings"></i>
+                         <span class="nav-main-link-name">Paramètres</span>
+                     </a>
+
+                     <ul class="nav-main-submenu">
+                         <li class="nav-main-item">
+                             <a @class([
+                                 'nav-main-link',
+                                 'active' => Request::routeIs('delivery_addresses.*'),
+                             ]) href="{{ route('delivery_addresses.index') }}">
+                                 <i class="nav-main-link-icon fa fa-map-marker-alt"></i>
+                                 <span class="nav-main-link-name">Lieux de livraison</span>
+                             </a>
+                         </li>
+                     </ul>
+                 </li>
              </ul>
          </div>
          <!-- END Side Navigation -->

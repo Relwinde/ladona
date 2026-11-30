@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Services\StockService;
+use App\Traits\DashboardFilter;
 use App\Traits\Searchable;
 use DomainException;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -19,7 +20,7 @@ use Illuminate\Support\Str;
 
 class Order extends Model
 {
-    use HasFactory, HasUlids, Searchable;
+    use HasFactory, HasUlids, Searchable, DashboardFilter;
 
     protected $fillable = [
         'reference',

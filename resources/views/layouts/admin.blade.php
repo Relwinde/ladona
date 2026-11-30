@@ -33,6 +33,12 @@
     <link rel="stylesheet" id="css-main" href="{{ asset('assets/admin/css/oneui.min.css') }}">
 
     <style>
+        
+        .sidebar-dark #sidebar .nav-main-item.open >.nav-main-link-submenu,
+        .sidebar-dark #sidebar .nav-main-item.open >.nav-main-link-submenu > .nav-main-link-icon {
+            color: rgba(255, 255, 255, .5);
+        }
+
         .datatable-container {
             overflow-x: scroll;
         }
@@ -59,6 +65,10 @@
     </style>
 
     @yield('meta')
+    
+    @isset($title)
+        <title>{{ 'La Dona | ' . $title }}</title>
+    @endisset
 </head>
 
 <body>
@@ -69,12 +79,19 @@
 
         <main id="main-container">
             @yield('content')
+            
+            {{-- Livewire slot --}}
+            @isset($slot)
+                {{ $slot }}
+            @endisset
+            {{-- End of Livewire slot --}}
         </main>
     </div>
 
 	<script src="{{ asset('assets/admin/js/oneui.core.min.js') }}"></script>
     <script src="{{ asset('assets/admin/js/oneui.app.min.js') }}"></script>
 	@yield('scripts')
+    @stack('scripts')
 </body>
 
 </html>

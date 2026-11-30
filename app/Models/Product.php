@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Category;
+use App\Traits\DashboardFilter;
 use App\Traits\Searchable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -12,14 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
-    use HasFactory, HasUlids, Searchable;
+    use HasFactory, HasUlids, Searchable, DashboardFilter;
     protected $fillable = [
         'name',
         'slug',
         'img',
         'category_id',
         'price',
-        // No 'stock': it only changes through App\Services\StockService, which keeps the history.
     ];
     
     public function category(): BelongsTo {

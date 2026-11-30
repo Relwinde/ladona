@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\DashboardFilter;
 use App\Traits\Searchable;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -14,7 +15,7 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, Notifiable, HasUlids, Searchable, HasRoles;
+    use HasApiTokens, HasFactory, Notifiable, HasUlids, Searchable, HasRoles, DashboardFilter;
 
     /**
      * The attributes that are mass assignable.
@@ -52,7 +53,7 @@ class User extends Authenticatable implements MustVerifyEmail
      * Return the authenticated user home page path
      */
     public function getHomePath(): string {
-        return $this->hasRole('Administrateur') ? '/admin' : '/profile';
+        return $this->hasRole('Client') ? '/profile' : '/admin';
     }
 
     public function getFullnameAttribute(): string {
