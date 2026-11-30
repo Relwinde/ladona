@@ -2,11 +2,10 @@
 namespace App\Livewire\Pages;
 
 use App\Enums\DashboardFilterBy;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
-use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payment;
-use App\Models\Product;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Livewire\Attributes\Computed;
@@ -36,9 +35,14 @@ class Dashboard extends Component
             ->filter($filterBy)
             ->count();
 
-        $categoriesCount = Category::count();
-        $productsCount   = Product::query()
+        $activeCustomersCount = User::query()
+            ->whereRelation('roles', 'name', 'Client')
+            ->whereHas('orders', fn ($query) => $query->filter($filterBy))
+            ->count();
+
+        $completedOrdersCount = Order::query()
             ->filter($filterBy)
+            ->where('status', OrderStatus::COMPLETED)
             ->count();
 
         $ordersCount = Order::query()
@@ -46,9 +50,9 @@ class Dashboard extends Component
             ->count();
 
         return compact(
-            'categoriesCount',
+            'activeCustomersCount',
             'customersCount',
-            'productsCount',
+            'completedOrdersCount',
             'ordersCount',
         );
     }
