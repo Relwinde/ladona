@@ -6,6 +6,7 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\DeliveryAddress;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -45,7 +46,7 @@ class ProductsList extends Component
     public string $customer_whatsapp = '';
     public ?string $customer_phone = null;
     public string $fulfillment = 'pickup';
-    public ?string $delivery_address = null;
+    public ?string $delivery_address_id = null;
     public ?string $notes = null;
 
     // Order confirmation and Orange Money payment (step 3)
@@ -74,12 +75,23 @@ class ProductsList extends Component
         $this->resetPage();
     }
 
+    /**
+     * Back to pickup: forget the zone so its fee is no longer applied.
+     */
+    public function updatedFulfillment(): void
+    {
+        if ($this->fulfillment !== Fulfillment::DELIVERY->value) {
+            $this->delivery_address_id = null;
+        }
+    }
+
     public function render()
     {
         $categories = Category::all();
         return view('livewire.elements.products-list', [
             'categories' => $categories,
             'fulfillments' => Fulfillment::cases(),
+            'delivery_addresses' => DeliveryAddress::orderBy('name')->get(),
             'payments_available' => app(OrangeMoneyPayments::class)->isAvailable(),
         ]);
     }
@@ -103,6 +115,26 @@ class ProductsList extends Component
     public function amount(): int
     {
         return $this->cart?->total() ?? 0;
+    }
+
+    /**
+     * Fee of the chosen delivery zone, 0 for a pickup or while no zone is selected.
+     * Display only: the order's fee is recomputed by CartService::checkout().
+     */
+    #[Computed]
+    public function deliveryFee(): int
+    {
+        if ($this->fulfillment !== Fulfillment::DELIVERY->value || ! $this->delivery_address_id) {
+            return 0;
+        }
+
+        return (int) round(DeliveryAddress::find($this->delivery_address_id)?->fee ?? 0);
+    }
+
+    #[Computed]
+    public function orderTotal(): int
+    {
+        return $this->amount + $this->deliveryFee;
     }
 
     #[Computed]
@@ -156,7 +188,7 @@ class ProductsList extends Component
             'customer_whatsapp' => ['required', self::INTERNATIONAL_PHONE_RULE],
             'customer_phone' => ['nullable', self::INTERNATIONAL_PHONE_RULE],
             'fulfillment' => ['required', Rule::enum(Fulfillment::class)],
-            'delivery_address' => [Rule::requiredIf($this->fulfillment === Fulfillment::DELIVERY->value), 'nullable', 'string', 'max:1000'],
+            'delivery_address_id' => [Rule::requiredIf($this->fulfillment === Fulfillment::DELIVERY->value), 'nullable', Rule::exists('delivery_addresses', 'id')],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'customer_whatsapp.regex' => $international,
@@ -165,7 +197,7 @@ class ProductsList extends Component
             'customer_name' => 'nom',
             'customer_whatsapp' => 'numéro WhatsApp',
             'customer_phone' => 'téléphone',
-            'delivery_address' => 'adresse de livraison',
+            'delivery_address_id' => 'adresse de livraison',
         ]);
 
         $cart = $this->cart;
@@ -265,7 +297,7 @@ class ProductsList extends Component
 
     private function cartChanged(): void
     {
-        unset($this->cart, $this->amount);
+        unset($this->cart, $this->amount, $this->orderTotal);
         $this->dispatch('cart-updated', count: $this->cart?->itemsCount() ?? 0);
     }
 

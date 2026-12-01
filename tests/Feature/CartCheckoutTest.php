@@ -7,6 +7,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Livewire\Elements\ProductsList;
 use App\Models\Cart;
+use App\Models\DeliveryAddress;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
@@ -122,7 +123,74 @@ class CartCheckoutTest extends TestCase
             ->set('customer_whatsapp', '')
             ->set('fulfillment', 'delivery')
             ->call('placeOrder', true)
-            ->assertHasErrors(['customer_whatsapp' => 'required', 'delivery_address' => 'required']);
+            ->assertHasErrors(['customer_whatsapp' => 'required', 'delivery_address_id' => 'required']);
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_delivery_order_includes_the_chosen_zone_fee(): void
+    {
+        $zone = DeliveryAddress::create(['name' => 'Ouaga 2000', 'fee' => 1000]);
+        $this->carts()->add(Product::factory()->create(['price' => 2500]));
+
+        $component = Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Awa')
+            ->set('customer_whatsapp', '+22670000000')
+            ->set('fulfillment', 'delivery')
+            ->set('delivery_address_id', $zone->id);
+
+        $this->assertSame(1000, $component->get('deliveryFee'));
+        $this->assertSame(3500, $component->get('orderTotal'));
+
+        $component->call('placeOrder', true)
+            ->assertHasNoErrors()
+            ->assertSet('step_number', 3);
+
+        $order = Order::sole();
+        $this->assertSame(2500, $order->subtotal);
+        $this->assertSame(1000, $order->delivery_fee);
+        $this->assertSame(3500, $order->total);
+        $this->assertSame('Ouaga 2000', $order->delivery_address);
+
+        // The fee is copied onto the order: changing the zone later doesn't affect it.
+        $zone->update(['fee' => 5000]);
+        $this->assertSame(1000, $order->fresh()->delivery_fee);
+    }
+
+    public function test_switching_back_to_pickup_removes_the_delivery_fee(): void
+    {
+        $zone = DeliveryAddress::create(['name' => 'Tampouy', 'fee' => 1500]);
+        $this->carts()->add(Product::factory()->create(['price' => 2000]));
+
+        $component = Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Awa')
+            ->set('customer_whatsapp', '+22670000000')
+            ->set('fulfillment', 'delivery')
+            ->set('delivery_address_id', $zone->id)
+            ->set('fulfillment', 'pickup')
+            ->assertSet('delivery_address_id', null);
+
+        $this->assertSame(0, $component->get('deliveryFee'));
+
+        $component->call('placeOrder', false)->assertHasNoErrors();
+
+        $order = Order::sole();
+        $this->assertSame(0, $order->delivery_fee);
+        $this->assertSame(2000, $order->total);
+        $this->assertNull($order->delivery_address);
+    }
+
+    public function test_unknown_delivery_zone_is_rejected(): void
+    {
+        $this->carts()->add(Product::factory()->create());
+
+        Livewire::test(ProductsList::class)
+            ->set('customer_name', 'Awa')
+            ->set('customer_whatsapp', '+22670000000')
+            ->set('fulfillment', 'delivery')
+            ->set('delivery_address_id', '01JUNKNOWNZONE0000000000000')
+            ->call('placeOrder', true)
+            ->assertHasErrors(['delivery_address_id' => 'exists']);
 
         $this->assertSame(0, Order::count());
     }

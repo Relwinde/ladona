@@ -7,6 +7,7 @@ use App\Enums\Fulfillment;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Cart;
 use App\Models\CartItem;
+use App\Models\DeliveryAddress;
 use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
@@ -84,10 +85,21 @@ class CartService
      * Turn the cart into a pending order. Prices are copied from the products
      * at this moment and the total is computed here, never taken from the client.
      *
-     * @param array{customer_name: string, customer_whatsapp: string, customer_phone?: ?string, fulfillment: string|Fulfillment, delivery_address?: ?string, notes?: ?string} $customer
+     * For a delivery, the fee and zone name are read from the chosen DeliveryAddress
+     * and copied onto the order, so later fee changes don't alter past orders.
+     *
+     * @param array{customer_name: string, customer_whatsapp: string, customer_phone?: ?string, fulfillment: string|Fulfillment, delivery_address_id?: ?string, notes?: ?string} $customer
      */
     public function checkout(Cart $cart, array $customer): Order
     {
+        $fulfillment = $customer['fulfillment'] instanceof Fulfillment
+            ? $customer['fulfillment']
+            : Fulfillment::from($customer['fulfillment']);
+
+        $zone = $fulfillment === Fulfillment::DELIVERY
+            ? DeliveryAddress::findOrFail($customer['delivery_address_id'] ?? null)
+            : null;
+
         $cart->load('items.product');
         $items = $cart->items->filter(fn (CartItem $item) => $item->product !== null);
 
@@ -105,12 +117,9 @@ class CartService
             throw new InsufficientStockException($shortages);
         }
 
-        $order = DB::transaction(function () use ($cart, $items, $customer) {
+        $order = DB::transaction(function () use ($cart, $items, $customer, $fulfillment, $zone) {
             $subtotal = $items->sum(fn (CartItem $item) => $item->lineTotal());
-            $deliveryFee = 0;
-            $fulfillment = $customer['fulfillment'] instanceof Fulfillment
-                ? $customer['fulfillment']
-                : Fulfillment::from($customer['fulfillment']);
+            $deliveryFee = $zone ? (int) round($zone->fee) : 0;
 
             $order = Order::create([
                 'user_id' => $cart->user_id ?? Auth::id(),
@@ -119,7 +128,7 @@ class CartService
                 'customer_whatsapp' => $customer['customer_whatsapp'],
                 'customer_phone' => $customer['customer_phone'] ?? null,
                 'fulfillment' => $fulfillment,
-                'delivery_address' => $fulfillment === Fulfillment::DELIVERY ? ($customer['delivery_address'] ?? null) : null,
+                'delivery_address' => $zone?->name,
                 'notes' => $customer['notes'] ?? null,
                 'subtotal' => $subtotal,
                 'delivery_fee' => $deliveryFee,

@@ -63,8 +63,7 @@
                                 </div>
                                 <div class="product-grid_wrapper">
                                     <div class="product-content">
-                                        <h3 class="box-title">
-                                            <a class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
+                                        <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
                                         </h3>
                                         <div class="product-category">{{ $product->category->name }}</div>
                                     </div>
@@ -208,6 +207,67 @@
                         </table>
                     </form>
                     <div class="row justify-content-between">
+                        <div class="col-md-6 col-lg-6">
+                            <h2 class="h4 summary-title">Total du panier</h2>
+                            <table class="cart_totals">
+                                <tbody>
+                                    <tr>
+                                        <td>Sous-total</td>
+                                        <td data-title="Sous-total">
+                                            <span class="amount"><bdi>{{ number_format($this->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
+                                        </td>
+                                    </tr>
+                                    <tr class="shipping">
+                                        <th>Livraison</th>
+                                        <td data-title="Shipping and Handling">
+                                            <ul class="woocommerce-shipping-methods list-unstyled">
+                                                @foreach ($fulfillments as $option)
+                                                    <li>
+                                                        <input wire:model.live="fulfillment" type="radio" id="fulfillment_{{ $option->value }}" value="{{ $option->value }}" class="shipping_method">
+                                                        <label for="fulfillment_{{ $option->value }}">{{ $option->render() }}</label>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                            @error('fulfillment') <small class="text-danger">{{ $message }}</small> @enderror
+                                        </td>
+                                    </tr>
+                                    @if ($fulfillment === \App\Enums\Fulfillment::DELIVERY->value)
+                                        <tr class="shipping">
+                                            <th>Adresse de livraison</th>
+                                            <td data-title="Adresse de livraison">
+                                                <select wire:model.live="delivery_address_id" class="form-control">
+                                                    <option value="">Sélectionner une adresse</option>
+                                                    @foreach ($delivery_addresses as $address)
+                                                        <option value="{{ $address->id }}" wire:key="zone-{{ $address->id }}">
+                                                            {{ $address->name }} — {{ number_format($address->fee, 0, ',', ' ') }} FCFA
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                @error('delivery_address_id') <small class="text-danger">{{ $message }}</small> @enderror
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>Frais de livraison</td>
+                                            <td data-title="Frais de livraison">
+                                                @if ($delivery_address_id)
+                                                    <span class="amount"><bdi>{{ number_format($this->deliveryFee, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
+                                                @else
+                                                    <small class="text-muted">Choisissez une adresse</small>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endif
+                                </tbody>
+                                <tfoot>
+                                    <tr class="order-total">
+                                        <td>Total de la commande</td>
+                                        <td data-title="Total">
+                                            <strong><span class="amount"><bdi>{{ number_format($this->orderTotal, 0, ',', ' ') }}<span> FCFA</span></bdi></span></strong>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                         <div class="col-md-6 col-lg-5">
                             <h2 class="h4 summary-title">Vos informations</h2>
                             <div class="woocommerce-checkout">
@@ -227,54 +287,12 @@
                                     <input wire:model="customer_phone" id="customer_phone" type="tel" class="form-control" placeholder="Avec l'indicatif du pays">
                                     @error('customer_phone') <small class="text-danger">{{ $message }}</small> @enderror
                                 </div>
-                                @if ($fulfillment === 'delivery')
-                                    <div class="form-group mb-3">
-                                        <label for="delivery_address">Adresse de livraison *</label>
-                                        <textarea wire:model="delivery_address" id="delivery_address" class="form-control" rows="3" placeholder="Quartier, rue, repère…"></textarea>
-                                        @error('delivery_address') <small class="text-danger">{{ $message }}</small> @enderror
-                                    </div>
-                                @endif
                                 <div class="form-group mb-3">
                                     <label for="notes">Remarque</label>
                                     <textarea wire:model="notes" id="notes" class="form-control" rows="2"></textarea>
                                     @error('notes') <small class="text-danger">{{ $message }}</small> @enderror
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-6 col-lg-6">
-                            <h2 class="h4 summary-title">Total du panier</h2>
-                            <table class="cart_totals">
-                                <tbody>
-                                    <tr>
-                                        <td>Total</td>
-                                        <td data-title="Cart Subtotal">
-                                            <span class="amount"><bdi>{{ number_format($this->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
-                                        </td>
-                                    </tr>
-                                    <tr class="shipping">
-                                        <th>Livraison</th>
-                                        <td data-title="Shipping and Handling">
-                                            <ul class="woocommerce-shipping-methods list-unstyled">
-                                                @foreach ($fulfillments as $option)
-                                                    <li>
-                                                        <input wire:model.live="fulfillment" type="radio" id="fulfillment_{{ $option->value }}" value="{{ $option->value }}" class="shipping_method">
-                                                        <label for="fulfillment_{{ $option->value }}">{{ $option->render() }}</label>
-                                                    </li>
-                                                @endforeach
-                                            </ul>
-                                            @error('fulfillment') <small class="text-danger">{{ $message }}</small> @enderror
-                                        </td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr class="order-total">
-                                        <td>Total de la commande</td>
-                                        <td data-title="Total">
-                                            <strong><span class="amount"><bdi>{{ number_format($this->amount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></strong>
-                                        </td>
-                                    </tr>
-                                </tfoot>
-                            </table>
                             <div class="wc-proceed-to-checkout mb-30 d-flex align-items-center gap-2 flex-wrap">
                                 <div class="btn-group">
                                     <a href="javascript:void(0)" wire:click.prevent="placeOrder(true)" wire:loading.attr="disabled" class="th-btn">Procéder au paiement</a>
@@ -314,9 +332,19 @@
                                             </tr>
                                         @endforeach
                                         <tr>
-                                            <td>Mode</td>
-                                            <td>{{ $order->fulfillment->render() }}</td>
+                                            <td>Sous-total</td>
+                                            <td><span class="amount"><bdi>{{ number_format($order->subtotal, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
                                         </tr>
+                                        <tr>
+                                            <td>Mode</td>
+                                            <td>{{ $order->fulfillment->render() }}@if ($order->delivery_address) : {{ $order->delivery_address }}@endif</td>
+                                        </tr>
+                                        @if ($order->delivery_fee > 0)
+                                            <tr>
+                                                <td>Frais de livraison</td>
+                                                <td><span class="amount"><bdi>{{ number_format($order->delivery_fee, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
+                                            </tr>
+                                        @endif
                                     </tbody>
                                     <tfoot>
                                         <tr class="order-total">
