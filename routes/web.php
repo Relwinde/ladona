@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AnnouncementsController;
 use App\Http\Controllers\Admin\CategoriesController;
+use App\Http\Controllers\Admin\CouponsController;
 use App\Http\Controllers\Admin\DeliveryAddressesController;
 use App\Http\Controllers\Admin\OrdersController;
 use App\Http\Controllers\Admin\ProductsController;
@@ -36,6 +37,7 @@ Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(func
     Route::resource('roles', RoleController::class)->except(['create', 'show', 'edit']);
     Route::resource('delivery_addresses', DeliveryAddressesController::class)->except(['create', 'show', 'edit']);
     Route::resource('announcements', AnnouncementsController::class)->except(['create', 'show', 'edit']);
+    Route::resource('coupons', CouponsController::class)->except(['create', 'show', 'edit']);
     Route::resource('orders', OrdersController::class)->only(['index']);
 });
 

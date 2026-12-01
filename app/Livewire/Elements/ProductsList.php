@@ -4,13 +4,16 @@ namespace App\Livewire\Elements;
 use App\Enums\Fulfillment;
 use App\Enums\PaymentStatus;
 use App\Exceptions\InsufficientStockException;
+use App\Exceptions\InvalidCouponException;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\DeliveryAddress;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
 use App\Services\CartService;
+use App\Services\CouponService;
 use App\Services\OrangeMoney\OrangeMoneyPayments;
 use App\Services\ProductSuggestions;
 use App\Services\StockService;
@@ -50,6 +53,11 @@ class ProductsList extends Component
     public string $fulfillment = 'pickup';
     public ?string $delivery_address_id = null;
     public ?string $notes = null;
+
+    // Promo code: the field, and the code accepted by applyCoupon() (re-checked when the order is placed).
+    public string $coupon_input = '';
+    #[Locked]
+    public ?string $coupon_code = null;
 
     // Order confirmation and Orange Money payment (step 3)
     #[Locked]
@@ -122,7 +130,8 @@ class ProductsList extends Component
     #[Computed]
     public function suggestions(): Collection
     {
-        return app(ProductSuggestions::class)->for($this->cart);
+        // 6 for a full row on large screens in the shop; the checkout step shows the first 4.
+        return app(ProductSuggestions::class)->for($this->cart, 6);
     }
 
     #[Computed]
@@ -146,9 +155,65 @@ class ProductsList extends Component
     }
 
     #[Computed]
+    public function coupon(): ?Coupon
+    {
+        return $this->coupon_code ? app(CouponService::class)->find($this->coupon_code) : null;
+    }
+
+    /**
+     * Display only: the order's discount is recomputed by CartService::checkout().
+     */
+    #[Computed]
+    public function discount(): int
+    {
+        return $this->coupon
+            ? app(CouponService::class)->discountFor($this->coupon, $this->amount, $this->deliveryFee)
+            : 0;
+    }
+
+    #[Computed]
     public function orderTotal(): int
     {
-        return $this->amount + $this->deliveryFee;
+        return $this->amount + $this->deliveryFee - $this->discount;
+    }
+
+    public function applyCoupon(CouponService $coupons): void
+    {
+        $this->resetErrorBag('coupon_input');
+
+        try {
+            // Logged-in customers only. The WhatsApp number may not be typed yet: checked again when the order is placed.
+            $coupon = $coupons->resolve($this->coupon_input, null, Auth::user());
+        } catch (InvalidCouponException $e) {
+            $this->addError('coupon_input', $e->getMessage());
+            return;
+        }
+
+        $this->coupon_code = $coupon->code;
+        $this->coupon_input = '';
+        unset($this->coupon, $this->discount, $this->orderTotal);
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->coupon_code = null;
+        unset($this->coupon, $this->discount, $this->orderTotal);
+    }
+
+    /**
+     * Promo codes need an account: send the guest to log in / sign up, then back to the shop
+     * (their cart is attached to the account at login).
+     */
+    public function loginForCoupon(): void
+    {
+        session()->put('url.intended', route('shop'));
+        $this->redirect(route('auth.login.view'));
+    }
+
+    public function registerForCoupon(): void
+    {
+        session()->put('url.intended', route('shop'));
+        $this->redirect(route('auth.register.view'));
     }
 
     #[Computed]
@@ -221,11 +286,17 @@ class ProductsList extends Component
         }
 
         try {
-            $order = $carts->checkout($cart, $data);
+            $order = $carts->checkout($cart, [...$data, 'coupon_code' => $this->coupon_code]);
         } catch (InsufficientStockException $e) {
             $this->addError('cart', $e->getMessage());
             return;
+        } catch (InvalidCouponException $e) {
+            $this->removeCoupon();
+            $this->addError('coupon_input', $e->getMessage());
+            return;
         }
+
+        $this->coupon_code = null;
 
         $this->order_id = $order->id;
         // Pre-fill only when the WhatsApp number is from Burkina Faso.
@@ -237,7 +308,7 @@ class ProductsList extends Component
         $this->cartChanged();
     }
 
-    public function payOrder(OrangeMoneyPayments $payments, StockService $stock): void
+    public function payOrder(OrangeMoneyPayments $payments, StockService $stock, CouponService $coupons): void
     {
         $this->payer_phone = $this->toBurkinaLocal($this->payer_phone);
 
@@ -257,6 +328,19 @@ class ProductsList extends Component
 
         $order = $this->order;
         if (! $order || $order->isPaid() || ! $payments->isAvailable()) {
+            return;
+        }
+
+        // Coupon uses only count once paid: it may have been used up since the order was placed.
+        // Checked before the debit, since the OTP was generated for the discounted amount.
+        if ($order->coupon && $coupons->errorFor($order->coupon, $order->customer_whatsapp, $order->user)) {
+            $code = $order->coupon_code;
+            $order->removeCoupon();
+            unset($this->order);
+            $this->payment_error = __('Le code :code n’est plus disponible : le montant de votre commande passe à :total FCFA. Générez un nouveau code OTP pour ce montant.', [
+                'code' => $code,
+                'total' => number_format($order->total, 0, ',', ' '),
+            ]);
             return;
         }
 
@@ -311,7 +395,7 @@ class ProductsList extends Component
 
     private function cartChanged(): void
     {
-        unset($this->cart, $this->amount, $this->orderTotal, $this->suggestions);
+        unset($this->cart, $this->amount, $this->discount, $this->orderTotal, $this->suggestions);
         $this->dispatch('cart-updated', count: $this->cart?->itemsCount() ?? 0);
     }
 

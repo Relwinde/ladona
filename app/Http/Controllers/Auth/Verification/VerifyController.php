@@ -17,6 +17,7 @@ class VerifyController extends Controller
 
         $request->fulfill();
 
-        return redirect('/')->with('success', __('messages.auth.verification.verified'));
+        // Back to the page that sent them to sign up (e.g. the shop, to use a promo code).
+        return redirect()->intended('/')->with('success', __('messages.auth.verification.verified'));
     }
 }

@@ -20,7 +20,8 @@
     Product Area
     ==============================-->
     <section class="shop-products-section space-extra-bottom">
-        <div class="container">
+        {{-- th-container: same width as the header (up to 1720px on large screens). --}}
+        <div class="container th-container">
             <div class="row">
                 <div class="col-12">
                     @livewire('elements.products-list')

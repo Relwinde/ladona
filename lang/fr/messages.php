@@ -41,6 +41,13 @@ return [
 		'notFound' => 'L’annonce n’existe plus.',
 	],
 
+	'coupons' => [
+		'created' => 'Le code promo a été ajouté avec succès.',
+		'updated' => 'Le code promo a été modifié avec succès.',
+		'deleted' => 'Le code promo a été supprimé avec succès.',
+		'notFound' => 'Le code promo n’existe plus.',
+	],
+
 	'products' => [
 		'created' => 'Le produit a été enregistré avec succès.',
 		'deleted' => 'Le produit a été supprimé avec succès.',

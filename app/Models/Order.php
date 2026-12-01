@@ -33,6 +33,9 @@ class Order extends Model
         'delivery_address',
         'subtotal',
         'delivery_fee',
+        'coupon_id',
+        'coupon_code',
+        'discount',
         'total',
         'status',
         'notes',
@@ -42,6 +45,7 @@ class Order extends Model
     protected $attributes = [
         'status' => 'pending',
         'delivery_fee' => 0,
+        'discount' => 0,
     ];
 
     protected $casts = [
@@ -49,6 +53,7 @@ class Order extends Model
         'status' => OrderStatus::class,
         'subtotal' => 'integer',
         'delivery_fee' => 'integer',
+        'discount' => 'integer',
         'total' => 'integer',
         'paid_at' => 'datetime',
     ];
@@ -90,6 +95,24 @@ class Order extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
+    }
+
+    /**
+     * Drop the promo code of an unpaid order (e.g. it was used up meanwhile) and recompute the total.
+     */
+    public function removeCoupon(): void
+    {
+        $this->update([
+            'coupon_id' => null,
+            'coupon_code' => null,
+            'discount' => 0,
+            'total' => $this->subtotal + $this->delivery_fee,
+        ]);
     }
 
     /**

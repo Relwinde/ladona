@@ -24,7 +24,8 @@ class SessionController extends Controller
          */
         $user = Auth::user();
 
-        return redirect($user->getHomePath());
+        // Back to the page that sent them to log in (e.g. the shop, to use a promo code).
+        return redirect()->intended($user->getHomePath());
     }
 
     public function logout(Request $request) : RedirectResponse|Response

@@ -65,6 +65,17 @@ class ProductSuggestionsTest extends TestCase
         $this->assertNotContains($outOfStock->id, $suggestions->pluck('id'));
     }
 
+    public function test_shop_shows_six_suggestions_and_hides_the_last_two_below_xxl(): void
+    {
+        Product::factory()->count(8)->create();
+
+        $component = Livewire::test(ProductsList::class);
+
+        $this->assertCount(6, $component->get('suggestions'));
+        $this->assertSame(6, substr_count($component->html(), 'wire:key="suggestion-'));
+        $this->assertSame(2, substr_count($component->html(), 'd-none d-xxl-block'));
+    }
+
     public function test_adding_a_suggested_product_removes_it_from_the_suggestions(): void
     {
         $promo = Product::factory()->onPromo(100)->create(['price' => 1000]);

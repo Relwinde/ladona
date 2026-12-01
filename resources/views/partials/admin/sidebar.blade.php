@@ -83,10 +83,10 @@
 
                  <li @class([
                      'nav-main-item',
-                     'open' => Request::routeIs('delivery_addresses.*', 'announcements.*'),
+                     'open' => Request::routeIs('delivery_addresses.*', 'announcements.*', 'coupons.*'),
                  ])>
                      <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true"
-                         aria-expanded="{{ Request::routeIs('delivery_addresses.*', 'announcements.*') ? true : false }}"
+                         aria-expanded="{{ Request::routeIs('delivery_addresses.*', 'announcements.*', 'coupons.*') ? true : false }}"
                          href="javascript::void()">
                          <i class="nav-main-link-icon si si-settings"></i>
                          <span class="nav-main-link-name">Paramètres</span>
@@ -110,6 +110,17 @@
                                  ]) href="{{ route('announcements.index') }}">
                                      <i class="nav-main-link-icon fa fa-bullhorn"></i>
                                      <span class="nav-main-link-name">Annonces promo</span>
+                                 </a>
+                             </li>
+                         @endcan
+                         @can('coupons.view')
+                             <li class="nav-main-item">
+                                 <a @class([
+                                     'nav-main-link',
+                                     'active' => Request::routeIs('coupons.*'),
+                                 ]) href="{{ route('coupons.index') }}">
+                                     <i class="nav-main-link-icon fa fa-ticket-alt"></i>
+                                     <span class="nav-main-link-name">Codes promo</span>
                                  </a>
                              </li>
                          @endcan
