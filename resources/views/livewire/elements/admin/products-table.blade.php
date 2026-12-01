@@ -17,7 +17,15 @@
             </td>
             <td>{{ $product->name }}</td>
             <td>{{ $product->category?->name ?? '—' }}</td>
-            <td>{{ number_format((float) $product->price, 0, ',', ' ') }} FCFA</td>
+            <td class="text-nowrap">
+                @if ($product->isOnPromo())
+                    <del class="text-muted">{{ number_format((float) $product->price, 0, ',', ' ') }}</del>
+                    {{ number_format($product->promo_price, 0, ',', ' ') }} FCFA
+                    <span class="badge badge-success">Promo -{{ $product->discountPercent() }}%</span>
+                @else
+                    {{ number_format((float) $product->price, 0, ',', ' ') }} FCFA
+                @endif
+            </td>
             <td>
                 <span @class([
                     'badge',

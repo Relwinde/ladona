@@ -29,7 +29,7 @@ class CartItem extends Model
 
     public function unitPrice(): int
     {
-        return (int) round($this->product?->price ?? 0);
+        return $this->product?->currentPrice() ?? 0;
     }
 
     public function lineTotal(): int

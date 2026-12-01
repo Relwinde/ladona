@@ -29,4 +29,9 @@ class ProductFactory extends Factory
             'stock' => 100,
         ];
     }
+
+    public function onPromo(int $promoPrice): static
+    {
+        return $this->state(fn () => ['promo_price' => $promoPrice]);
+    }
 }

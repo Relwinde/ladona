@@ -34,6 +34,13 @@ return [
 		'notFound' => 'Le lieu de livraison n’existe plus.',
 	],
 
+	'announcements' => [
+		'created' => 'L’annonce a été ajoutée avec succès.',
+		'updated' => 'L’annonce a été modifiée avec succès.',
+		'deleted' => 'L’annonce a été supprimée avec succès.',
+		'notFound' => 'L’annonce n’existe plus.',
+	],
+
 	'products' => [
 		'created' => 'Le produit a été enregistré avec succès.',
 		'deleted' => 'Le produit a été supprimé avec succès.',

@@ -37,6 +37,34 @@
                 @enderror
             </div>
 
+            <fieldset class="border rounded p-3 mb-4">
+                <legend class="font-size-base font-w600 w-auto px-2 mb-0">Promotion</legend>
+                <small class="form-text text-muted mb-3">Laissez le prix promo vide pour aucune promotion. Sans dates, la promo s’applique tout de suite et sans fin.</small>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label for="promo_price">Prix promo (FCFA)</label>
+                        <input type="number" id="promo_price" name="promo_price" min="0" step="1"
+                            class="form-control @error('promo_price') is-invalid @enderror"
+                            value="{{ old('promo_price', $product?->promo_price) }}">
+                        @error('promo_price')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="promo_starts_at">Début</label>
+                        <input type="datetime-local" id="promo_starts_at" name="promo_starts_at"
+                            class="form-control @error('promo_starts_at') is-invalid @enderror"
+                            value="{{ old('promo_starts_at', $product?->promo_starts_at?->format('Y-m-d\TH:i')) }}">
+                        @error('promo_starts_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="promo_ends_at">Fin</label>
+                        <input type="datetime-local" id="promo_ends_at" name="promo_ends_at"
+                            class="form-control @error('promo_ends_at') is-invalid @enderror"
+                            value="{{ old('promo_ends_at', $product?->promo_ends_at?->format('Y-m-d\TH:i')) }}">
+                        @error('promo_ends_at')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                </div>
+            </fieldset>
+
             @if ($product)
                 <div class="form-group">
                     <label for="stock">Stock</label>

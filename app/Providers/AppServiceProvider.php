@@ -2,11 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Announcement;
+use App\Models\Product;
 use App\Services\OrangeMoney\OrangeMoneyClient;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +35,14 @@ class AppServiceProvider extends ServiceProvider
         // This works in the app by using gate-related functions like auth()->user->can() and @can()
         Gate::before(function ($user, $ability) {
             return $user->hasRole('Super Admin') ? true : null;
+        });
+
+        // Site-wide promo banner: admin announcements + products currently on promo.
+        View::composer('partials.header.promo-bar', function ($view) {
+            $view->with([
+                'announcements' => Announcement::visible()->latest()->get(),
+                'promoProducts' => Product::onPromo()->where('stock', '>', 0)->orderBy('name')->take(10)->get(),
+            ]);
         });
     }
 }

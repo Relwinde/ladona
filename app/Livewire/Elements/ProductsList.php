@@ -12,8 +12,10 @@ use App\Models\Payment;
 use App\Models\Product;
 use App\Services\CartService;
 use App\Services\OrangeMoney\OrangeMoneyPayments;
+use App\Services\ProductSuggestions;
 use App\Services\StockService;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
@@ -109,6 +111,15 @@ class ProductsList extends Component
     public function cart(): ?Cart
     {
         return app(CartService::class)->find();
+    }
+
+    /**
+     * Suggestion cards (shop and checkout step), see ProductSuggestions for the order.
+     */
+    #[Computed]
+    public function suggestions(): Collection
+    {
+        return app(ProductSuggestions::class)->for($this->cart);
     }
 
     #[Computed]
@@ -297,7 +308,7 @@ class ProductsList extends Component
 
     private function cartChanged(): void
     {
-        unset($this->cart, $this->amount, $this->orderTotal);
+        unset($this->cart, $this->amount, $this->orderTotal, $this->suggestions);
         $this->dispatch('cart-updated', count: $this->cart?->itemsCount() ?? 0);
     }
 

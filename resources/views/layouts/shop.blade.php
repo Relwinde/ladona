@@ -64,6 +64,33 @@
             background-color: #a032a3;
         }
 
+        /* Shop banner: just enough room under the overlaid header, so products come sooner. */
+        .breadcumb-wrapper.breadcumb-compact {
+            padding: 125px 0 35px;
+        }
+        .breadcumb-compact .breadcumb-title {
+            color: #fff;
+        }
+        .breadcumb-compact .breadcumb-menu {
+            margin-top: 12px;
+        }
+        .shop-products-section {
+            padding-top: 40px;
+        }
+        @media (max-width: 991px) {
+            .breadcumb-wrapper.breadcumb-compact {
+                padding: 105px 0 25px;
+            }
+        }
+        @media (max-width: 575px) {
+            .breadcumb-wrapper.breadcumb-compact {
+                padding: 95px 0 20px;
+            }
+            .shop-products-section {
+                padding-top: 24px;
+            }
+        }
+
         /* Compact product cards (shop grid) */
         .th-product.product-compact {
             height: 100%;
@@ -92,6 +119,17 @@
         .th-product.product-compact .price {
             font-size: 16px;
             margin-bottom: 0;
+        }
+        .th-product .product-promo-badge {
+            background-color: var(--theme-color);
+            color: #fff;
+            z-index: 2;
+        }
+        .th-product .product-old-price {
+            color: var(--body-color);
+            font-size: .85em;
+            font-weight: 400;
+            margin-right: 4px;
         }
         @media (max-width: 575px) {
             .th-product.product-compact .product-grid_wrapper {

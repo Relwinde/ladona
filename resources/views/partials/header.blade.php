@@ -8,3 +8,6 @@
     @include('partials.header.top-header')
     @include('partials.header.main-menu')
 </header>
+
+{{-- Fixed at the bottom of the screen, see the partial's styles. --}}
+@include('partials.header.promo-bar')

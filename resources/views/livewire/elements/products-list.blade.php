@@ -33,6 +33,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="text-center">
                     {{ $this->products->links('vendor.livewire.shop', ['scrollTo' => '#shop-products']) }}
                     {{-- <ul>
@@ -46,37 +47,8 @@
 
                     @foreach ($this->products as $product)
                         <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="product-{{ $product->id }}">
-                            <div class="th-product product-grid product-compact">
-                                <div class="product-img">
-                                    <img src="assets/img/product/{{ $product->img ?? "product_1_1.jpg" }}" alt="Product Image">
-                                    @if ($product->isOutOfStock())
-                                        <span class="badge bg-danger position-absolute top-0 start-0 m-2">Rupture</span>
-                                    @endif
-                                    <div class="product-action style1">
-                                        @unless ($product->isOutOfStock())
-                                            <a wire:click="addProduct('{{ $product->id }}')" href="javascript:void(0)"><span class="action-text">Ajouter</span><span class="icon"><i class="fa-regular fa-cart-shopping"></i></span></a>
-                                        @endunless
-                                        {{-- <a href="wishlist.html"><span class="action-text">wishlist</span><span class="icon"><i class="fal fa-heart"></i></span></a>
-            
-                                        <a class="popup-content" href="#QuickView"><span class="action-text">Compare</span><span class="icon"><i class="fa-regular fa-eye"></i></span></a> --}}
-                                    </div>
-                                </div>
-                                <div class="product-grid_wrapper">
-                                    <div class="product-content">
-                                        <h3 class="box-title"><a wire:click='debug' class="text-inherit" href="javascript:void(0)">{{ $product->name }}</a>
-                                        </h3>
-                                        <div class="product-category">{{ $product->category->name }}</div>
-                                    </div>
-                                    <div class="product-grid_content">
-                                        <span class="price">{{ $product->price }} FCFA</span>
-                                        {{-- <div class="star-rating" role="img" aria-label="Rated 5.00 out of 5">
-                                            <span>Rated <strong class="rating">5.00</strong> out of 5 based on <span class="rating">1</span>
-                                                customer rating</span>
-                                        </div> --}}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>     
+                            @include('livewire.elements.partials.product-card', ['product' => $product])
+                        </div>
                     @endforeach
                 </div>                
                 <div class="mt-4 text-center">
@@ -87,9 +59,21 @@
                         <li><a href="blog.html">2</a></li>
                         <li><a href="blog.html"><i class="fa-solid fa-arrow-right"></i></a></li>
                     </ul> --}}
-                </div>   
-            
-            
+                </div>
+
+                @if (blank($this->search) && $this->category === 'all' && $this->suggestions->isNotEmpty())
+                    <div class="shop-suggestions mt-5">
+                        <h2 class="h4 summary-title mb-3">Nos suggestions</h2>
+                        <div class="row g-3">
+                            @foreach ($this->suggestions as $product)
+                                <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="suggestion-{{ $product->id }}">
+                                    @include('livewire.elements.partials.product-card', ['product' => $product])
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                     <!--==============================
                 Sidemenu
                 ============================== -->
@@ -206,6 +190,20 @@
                             </tbody>
                         </table>
                     </form>
+
+                    @if ($this->suggestions->isNotEmpty())
+                        <div class="shop-suggestions mb-4">
+                            <h2 class="h4 summary-title mb-3">Vous aimerez aussi</h2>
+                            <div class="row g-3">
+                                @foreach ($this->suggestions as $product)
+                                    <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="cart-suggestion-{{ $product->id }}">
+                                        @include('livewire.elements.partials.product-card', ['product' => $product])
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
+
                     <div class="row justify-content-between">
                         <div class="col-md-6 col-lg-6">
                             <h2 class="h4 summary-title">Total du panier</h2>
