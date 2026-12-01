@@ -28,4 +28,8 @@
             </div>
         </div>
     </section>
+
+    @guest
+        @include('partials.shop.signup-popup')
+    @endguest
 </div>

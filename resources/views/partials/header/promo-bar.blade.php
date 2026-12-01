@@ -169,10 +169,12 @@
 
             /* Bottom bar: keep the end of the footer and the "back to top" button above it. */
             body:has(.promo-bar--bottom) {
+                /* Read by other fixed elements (e.g. the shop's floating cart button). */
+                --promo-bar-offset: var(--promo-bar-height);
                 padding-bottom: var(--promo-bar-height);
             }
             body:has(.promo-bar--bottom) .scroll-top {
-                bottom: calc(30px + var(--promo-bar-height));
+                bottom: calc(30px + var(--promo-bar-offset));
             }
         </style>
     @endonce

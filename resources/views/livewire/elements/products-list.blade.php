@@ -74,6 +74,20 @@
                     </div>
                 @endif
 
+                {{-- Floating cart button: always visible, opens the cart side panel below. --}}
+                @php $cartCount = $this->cart?->itemsCount() ?? 0; @endphp
+                <button type="button" class="cart-fab"
+                        x-data="{ bump: false }"
+                        x-on:cart-updated.window="bump = true; setTimeout(() => bump = false, 600)"
+                        x-bind:class="{ 'is-bumping': bump }"
+                        x-on:click="$dispatch('open-cart')"
+                        aria-label="Ouvrir mon panier ({{ $cartCount }} {{ $cartCount > 1 ? 'articles' : 'article' }})">
+                    <i class="fa-regular fa-cart-shopping"></i>
+                    @if ($cartCount > 0)
+                        <span class="cart-fab__count">{{ $cartCount }}</span>
+                    @endif
+                </button>
+
                     <!--==============================
                 Sidemenu
                 ============================== -->

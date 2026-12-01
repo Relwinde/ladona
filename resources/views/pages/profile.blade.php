@@ -17,7 +17,45 @@
                     <div class="alert alert-success mb-0" role="success">{{ session('success') }}</div>
                 </div>
             @endif
+<div class="col-12">
+                <section class="card p-4 shadow-sm">
+                    <h2 class="h-4 mb-1">Mes commandes</h2>
+                    <p class="mb-4">Retrouvez ici l’historique de vos commandes.</p>
 
+                    <div style="overflow-x: scroll;">
+                        <table>
+                            <thead>
+                                <th>Référence</th>
+                                <th>Mode</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Passé le</th>
+                            </thead>
+
+                            <tbody>
+                                @forelse ($orders as $order)
+                                    <td class="font-w600">{{ $order->reference }}</td>
+                                    <td>{{ $order->fulfillment->render() }}</td>
+                                    <td>{{ $order->fulfillment->render() }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ $order->status->badge() }}">{{ $order->status->render() }}</span>
+                                    </td>
+                                    <td class="text-nowrap">{{ number_format($order->total, 0, ',', ' ') }} FCFA</td>
+                                    <td class="text-nowrap">{{ $order->created_at->format('d-m-Y à H:i') }}</td>
+                                @empty
+                                    <td colspan="5">
+                                        <div class="w-full text-center py-4">
+                                            <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
+                                            <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
+                                        </div>
+                                    </td>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            
             <div class="col-lg-6 mb-4">
                 <section class="card h-100 p-4 shadow-sm">
                     <h2 class="h-4 mb-1">Mes informations</h2>
@@ -113,44 +151,7 @@
                 </section>
             </div>
 
-            <div class="col-12">
-                <section class="card p-4 shadow-sm">
-                    <h2 class="h-4 mb-1">Mes commandes</h2>
-                    <p class="mb-4">Retrouvez ici l’historique de vos commandes.</p>
-
-                    <div style="overflow-x: scroll;">
-                        <table>
-                            <thead>
-                                <th>Référence</th>
-                                <th>Mode</th>
-                                <th>Status</th>
-                                <th>Total</th>
-                                <th>Passé le</th>
-                            </thead>
-
-                            <tbody>
-                                @forelse ($orders as $order)
-                                    <td class="font-w600">{{ $order->reference }}</td>
-                                    <td>{{ $order->fulfillment->render() }}</td>
-                                    <td>{{ $order->fulfillment->render() }}</td>
-                                    <td>
-                                        <span class="badge badge-{{ $order->status->badge() }}">{{ $order->status->render() }}</span>
-                                    </td>
-                                    <td class="text-nowrap">{{ number_format($order->total, 0, ',', ' ') }} FCFA</td>
-                                    <td class="text-nowrap">{{ $order->created_at->format('d-m-Y à H:i') }}</td>
-                                @empty
-                                    <td colspan="5">
-                                        <div class="w-full text-center py-4">
-                                            <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
-                                            <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
-                                        </div>
-                                    </td>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-            </div>
+            
         </div>
     </div>
 @endsection

@@ -28,7 +28,7 @@ class RegistrationController extends Controller
         ]);
 
         $user = User::create([
-             ...$request->only(['firstname', 'lastname', 'email']),
+             ...$request->only(['firstname', 'lastname', 'email', 'phone']),
             'password' => Hash::make($request->input('password')),
         ]);
         $user->assignRole('Client');

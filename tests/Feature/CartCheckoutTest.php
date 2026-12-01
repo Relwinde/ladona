@@ -195,6 +195,36 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(0, Order::count());
     }
 
+    public function test_products_in_stock_are_listed_first(): void
+    {
+        foreach (['Abricot' => 0, 'Banane' => 5, 'Cerise' => 0, 'Datte' => 2] as $name => $stock) {
+            Product::factory()->create(['name' => $name, 'stock' => $stock]);
+        }
+
+        $names = Livewire::test(ProductsList::class)->get('products')->pluck('name')->all();
+
+        $this->assertSame(['Banane', 'Datte', 'Abricot', 'Cerise'], $names);
+    }
+
+    public function test_floating_cart_button_shows_the_item_count_on_the_shop_step(): void
+    {
+        $product = Product::factory()->create();
+
+        $component = Livewire::test(ProductsList::class)
+            ->assertSeeHtml('class="cart-fab"')
+            ->assertDontSeeHtml('cart-fab__count');
+
+        $component->call('addProduct', $product->id)
+            ->call('addProduct', $product->id)
+            ->assertSeeHtml('<span class="cart-fab__count">2</span>')
+            ->assertSeeHtml('Ouvrir mon panier (2 articles)');
+
+        // Checkout step: the cart is shown as a table, no side panel nor floating button.
+        $component->call('set_step_number')
+            ->assertSet('step_number', 2)
+            ->assertDontSeeHtml('class="cart-fab"');
+    }
+
     public function test_whatsapp_number_from_any_country_is_accepted_and_normalized(): void
     {
         $this->carts()->add(Product::factory()->create());

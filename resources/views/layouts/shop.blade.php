@@ -120,10 +120,122 @@
             font-size: 16px;
             margin-bottom: 0;
         }
-        .th-product .product-promo-badge {
-            background-color: var(--theme-color);
+        /* Floating cart button (opens the cart side panel) */
+        .cart-fab {
+            position: fixed;
+            right: 24px;
+            top: 50%;
+            margin-top: -30px; /* half the height: vertically centred, transform stays free for the animations */
+            z-index: 9998;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 0;
             color: #fff;
-            z-index: 2;
+            font-size: 22px;
+            background-image: linear-gradient(135deg,
+                color-mix(in srgb, var(--theme-color) 60%, #000),
+                var(--theme-color),
+                color-mix(in srgb, var(--theme-color) 65%, #ff4fa3));
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .cart-fab:hover,
+        .cart-fab:focus-visible {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+        }
+        .cart-fab:focus-visible {
+            outline: 3px solid #ffd27a;
+            outline-offset: 3px;
+        }
+        .cart-fab__count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 6px;
+            border-radius: 12px;
+            border: 2px solid #fff;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 20px;
+            color: color-mix(in srgb, var(--theme-color) 55%, #000);
+            background-image: linear-gradient(135deg, #ffd27a, #f2a74b);
+        }
+        .cart-fab.is-bumping {
+            animation: cart-fab-bump .6s ease;
+        }
+        @keyframes cart-fab-bump {
+            0%, 100% { transform: scale(1); }
+            30% { transform: scale(1.18); }
+            60% { transform: scale(.94); }
+        }
+        @media (max-width: 575px) {
+            .cart-fab {
+                right: 16px;
+                margin-top: -27px;
+                width: 54px;
+                height: 54px;
+                font-size: 20px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cart-fab,
+            .cart-fab.is-bumping {
+                transition: none;
+                animation: none;
+            }
+        }
+
+        /* Product tags (promo / out of stock), same gold & purple accents as the promo bars */
+        .th-product .product-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 3;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: .02em;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, .18);
+            pointer-events: none;
+        }
+        .th-product .product-tag i {
+            font-size: .85em;
+        }
+        .th-product .product-tag--promo {
+            color: color-mix(in srgb, var(--theme-color) 55%, #000);
+            background-image: linear-gradient(135deg, #ffd27a, #f2a74b);
+            border: 2px solid #fff;
+        }
+        .th-product .product-tag--soldout {
+            color: #fff;
+            background-color: rgba(13, 13, 13, .82);
+            border: 2px solid color-mix(in srgb, var(--theme-color) 70%, #fff);
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        .th-product.is-sold-out .product-img img {
+            filter: grayscale(.85);
+            opacity: .7;
+        }
+        @media (max-width: 575px) {
+            .th-product .product-tag {
+                top: 8px;
+                left: 8px;
+                padding: 5px 10px;
+                font-size: 13px;
+            }
+            .th-product .product-tag--soldout {
+                font-size: 11px;
+            }
         }
         .th-product .product-old-price {
             color: var(--body-color);

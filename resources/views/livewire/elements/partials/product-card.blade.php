@@ -1,11 +1,11 @@
 {{-- Product card for the shop grid and the suggestion rows. Expects $product (with category loaded). --}}
-<div class="th-product product-grid product-compact">
+<div @class(['th-product product-grid product-compact', 'is-sold-out' => $product->isOutOfStock()])>
     <div class="product-img">
         <img src="{{ asset('assets/img/product/' . ($product->img ?? 'product_1_1.jpg')) }}" alt="{{ $product->name }}">
         @if ($product->isOutOfStock())
-            <span class="badge bg-danger position-absolute top-0 start-0 m-2">Rupture</span>
+            <span class="product-tag product-tag--soldout"><i class="fa-solid fa-ban"></i> Rupture de stock</span>
         @elseif ($product->isOnPromo())
-            <span class="badge product-promo-badge position-absolute top-0 start-0 m-2">-{{ $product->discountPercent() }}%</span>
+            <span class="product-tag product-tag--promo"><i class="fa-solid fa-tag"></i> -{{ $product->discountPercent() }}%</span>
         @endif
         <div class="product-action style1">
             @unless ($product->isOutOfStock())

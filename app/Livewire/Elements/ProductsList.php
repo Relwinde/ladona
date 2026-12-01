@@ -104,7 +104,10 @@ class ProductsList extends Component
         return Product::with('category')
             ->where('name', 'like', "%{$this->search}%")
             ->when($this->category !== 'all', fn($q) => $q->where('category_id', $this->category))
-            ->orderBy('name', 'ASC')->paginate(24);
+            // Products in stock first, out-of-stock ones at the end; by name within each group.
+            ->orderByRaw('CASE WHEN stock > 0 THEN 0 ELSE 1 END')
+            ->orderBy('name', 'ASC')
+            ->paginate(24);
     }
 
     #[Computed]
