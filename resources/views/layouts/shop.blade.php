@@ -120,6 +120,86 @@
             font-size: 16px;
             margin-bottom: 0;
         }
+        /* Shop search bar: full width of its column, with a magnifying glass */
+        #shop-products .th-sort-bar .row {
+            --bs-gutter-x: 20px; /* the theme sets 0: keep a gap between search, category and cart button */
+        }
+        .shop-search {
+            position: relative;
+        }
+        .shop-search input {
+            width: 100%;
+            max-width: none;
+            height: 50px; /* same as the category select */
+            padding-left: 48px;
+        }
+        .shop-search__icon {
+            position: absolute;
+            top: 50%;
+            left: 18px;
+            transform: translateY(-50%);
+            color: var(--theme-color);
+            pointer-events: none;
+        }
+
+        /* Promo code (checkout summary) */
+        /* Field and button on one line; when the cell is too narrow, the button wraps below at full width. */
+        .coupon-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 8px;
+        }
+        .coupon-form .form-control {
+            flex: 999 1 140px; /* takes the free space first */
+            min-width: 0;
+            margin: 0;
+            text-transform: uppercase;
+        }
+        .coupon-form .th-btn {
+            flex: 1 0 auto; /* natural width, or full width once alone on its line */
+            padding: 14px 18px;
+            white-space: nowrap;
+        }
+        .coupon-applied {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+        .coupon-applied__pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            color: color-mix(in srgb, var(--theme-color) 55%, #000);
+            background-image: linear-gradient(135deg, #ffd27a, #f2a74b);
+        }
+        .coupon-applied__remove {
+            font-size: 14px;
+            text-decoration: underline;
+        }
+        .coupon-guest {
+            font-size: 15px;
+        }
+        .coupon-guest span {
+            display: block;
+            font-weight: 600;
+            color: var(--title-color);
+        }
+        .coupon-guest a {
+            color: var(--theme-color);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        .coupon-discount {
+            color: var(--theme-color);
+            font-weight: 700;
+        }
+
         /* Floating cart button (opens the cart side panel) */
         .cart-fab {
             position: fixed;

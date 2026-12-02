@@ -10,10 +10,15 @@
         @case(1)
             <div id="shop-products">
                 <div class="th-sort-bar">
-                    <div class="row justify-content-between align-items-center">
-                        <div class="col-md-auto">
-                            <p class="woocommerce-result-count">Recherche</p>
-                            <input wire:model.live.debounce="search" placeholder="Saisissez un mot clé" type="text" name="" id="">
+                    <div class="row justify-content-between align-items-end">
+                        {{-- The search takes all the free width of the bar. --}}
+                        <div class="col-md">
+                            <label for="shop-search" class="woocommerce-result-count d-block">Recherche</label>
+                            <div class="shop-search">
+                                <i class="fa-regular fa-magnifying-glass shop-search__icon" aria-hidden="true"></i>
+                                <input wire:model.live.debounce="search" id="shop-search" type="search"
+                                       placeholder="Rechercher un produit : crème, savon, huile…" autocomplete="off">
+                            </div>
                         </div>
                         <div class="col-md-auto">
                             <form class="woocommerce-ordering" method="get">
@@ -46,7 +51,8 @@
                 <div class="row g-3">
 
                     @foreach ($this->products as $product)
-                        <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="product-{{ $product->id }}">
+                        {{-- 6 per row from 1400px (wide container), 4 below. --}}
+                        <div class="col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-6" wire:key="product-{{ $product->id }}">
                             @include('livewire.elements.partials.product-card', ['product' => $product])
                         </div>
                     @endforeach
@@ -65,8 +71,10 @@
                     <div class="shop-suggestions mt-5">
                         <h2 class="h4 summary-title mb-3">Nos suggestions</h2>
                         <div class="row g-3">
+                            {{-- Up to 6: one full row from 1400px; the 5th and 6th are hidden below, to keep one row of 4. --}}
                             @foreach ($this->suggestions as $product)
-                                <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="suggestion-{{ $product->id }}">
+                                <div @class(['col-xxl-2 col-xl-3 col-lg-3 col-md-4 col-6', 'd-none d-xxl-block' => $loop->index >= 4])
+                                     wire:key="suggestion-{{ $product->id }}">
                                     @include('livewire.elements.partials.product-card', ['product' => $product])
                                 </div>
                             @endforeach
@@ -209,7 +217,7 @@
                         <div class="shop-suggestions mb-4">
                             <h2 class="h4 summary-title mb-3">Vous aimerez aussi</h2>
                             <div class="row g-3">
-                                @foreach ($this->suggestions as $product)
+                                @foreach ($this->suggestions->take(4) as $product)
                                     <div class="col-xl-3 col-lg-3 col-md-4 col-6" wire:key="cart-suggestion-{{ $product->id }}">
                                         @include('livewire.elements.partials.product-card', ['product' => $product])
                                     </div>
@@ -266,6 +274,46 @@
                                                 @else
                                                     <small class="text-muted">Choisissez une adresse</small>
                                                 @endif
+                                            </td>
+                                        </tr>
+                                    @endif
+                                    <tr class="coupon-row">
+                                        <th>Code promo</th>
+                                        <td data-title="Code promo">
+                                            @if (auth()->guest())
+                                                {{-- Promo codes are reserved to customers with an account. --}}
+                                                <div class="coupon-guest">
+                                                    <span>Vous avez un code promo ?</span>
+                                                    <a href="javascript:void(0)" wire:click.prevent="loginForCoupon">Se connecter</a>
+                                                    ou
+                                                    <a href="javascript:void(0)" wire:click.prevent="registerForCoupon">créer un compte</a>
+                                                    pour l’utiliser.
+                                                </div>
+                                            @elseif ($this->coupon)
+                                                <div class="coupon-applied">
+                                                    <span class="coupon-applied__pill">
+                                                        <i class="fa-solid fa-ticket"></i>
+                                                        {{ $this->coupon->code }} · {{ $this->coupon->label() }}
+                                                    </span>
+                                                    <a href="javascript:void(0)" wire:click.prevent="removeCoupon" class="coupon-applied__remove">Retirer</a>
+                                                </div>
+                                                @if ($this->coupon->type === \App\Enums\CouponType::FREE_DELIVERY && $fulfillment !== \App\Enums\Fulfillment::DELIVERY->value)
+                                                    <small class="text-muted d-block mt-1">Ce code offre la livraison : choisissez « À livrer ».</small>
+                                                @endif
+                                            @else
+                                                <form wire:submit="applyCoupon" class="coupon-form">
+                                                    <input wire:model="coupon_input" type="text" class="form-control" placeholder="Votre code" autocomplete="off" aria-label="Code promo">
+                                                    <button type="submit" class="th-btn" wire:loading.attr="disabled" wire:target="applyCoupon">Appliquer</button>
+                                                </form>
+                                            @endif
+                                            @error('coupon_input') <small class="text-danger d-block mt-1">{{ $message }}</small> @enderror
+                                        </td>
+                                    </tr>
+                                    @if ($this->discount > 0)
+                                        <tr>
+                                            <td>Réduction</td>
+                                            <td data-title="Réduction">
+                                                <span class="amount coupon-discount"><bdi>-{{ number_format($this->discount, 0, ',', ' ') }}<span> FCFA</span></bdi></span>
                                             </td>
                                         </tr>
                                     @endif
@@ -355,6 +403,12 @@
                                             <tr>
                                                 <td>Frais de livraison</td>
                                                 <td><span class="amount"><bdi>{{ number_format($order->delivery_fee, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
+                                            </tr>
+                                        @endif
+                                        @if ($order->discount > 0)
+                                            <tr>
+                                                <td>Code promo ({{ $order->coupon_code }})</td>
+                                                <td><span class="amount coupon-discount"><bdi>-{{ number_format($order->discount, 0, ',', ' ') }}<span> FCFA</span></bdi></span></td>
                                             </tr>
                                         @endif
                                     </tbody>

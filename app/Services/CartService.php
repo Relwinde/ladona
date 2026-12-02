@@ -25,7 +25,10 @@ class CartService
 {
     public const SESSION_KEY = 'cart_id';
 
-    public function __construct(private readonly StockService $stock) {}
+    public function __construct(
+        private readonly StockService $stock,
+        private readonly CouponService $coupons,
+    ) {}
 
     /**
      * The visitor's active cart, or null if they don't have one yet.
@@ -88,7 +91,9 @@ class CartService
      * For a delivery, the fee and zone name are read from the chosen DeliveryAddress
      * and copied onto the order, so later fee changes don't alter past orders.
      *
-     * @param array{customer_name: string, customer_whatsapp: string, customer_phone?: ?string, fulfillment: string|Fulfillment, delivery_address_id?: ?string, notes?: ?string} $customer
+     * @param array{customer_name: string, customer_whatsapp: string, customer_phone?: ?string, fulfillment: string|Fulfillment, delivery_address_id?: ?string, coupon_code?: ?string, notes?: ?string} $customer
+     *
+     * @throws InsufficientStockException|\App\Exceptions\InvalidCouponException
      */
     public function checkout(Cart $cart, array $customer): Order
     {
@@ -98,6 +103,11 @@ class CartService
 
         $zone = $fulfillment === Fulfillment::DELIVERY
             ? DeliveryAddress::findOrFail($customer['delivery_address_id'] ?? null)
+            : null;
+
+        // Throws InvalidCouponException with a message for the customer.
+        $coupon = filled($customer['coupon_code'] ?? null)
+            ? $this->coupons->resolve($customer['coupon_code'], $customer['customer_whatsapp'], Auth::user())
             : null;
 
         $cart->load('items.product');
@@ -117,9 +127,10 @@ class CartService
             throw new InsufficientStockException($shortages);
         }
 
-        $order = DB::transaction(function () use ($cart, $items, $customer, $fulfillment, $zone) {
+        $order = DB::transaction(function () use ($cart, $items, $customer, $fulfillment, $zone, $coupon) {
             $subtotal = $items->sum(fn (CartItem $item) => $item->lineTotal());
             $deliveryFee = $zone ? (int) round($zone->fee) : 0;
+            $discount = $coupon ? $this->coupons->discountFor($coupon, $subtotal, $deliveryFee) : 0;
 
             $order = Order::create([
                 'user_id' => $cart->user_id ?? Auth::id(),
@@ -132,7 +143,10 @@ class CartService
                 'notes' => $customer['notes'] ?? null,
                 'subtotal' => $subtotal,
                 'delivery_fee' => $deliveryFee,
-                'total' => $subtotal + $deliveryFee,
+                'coupon_id' => $coupon?->id,
+                'coupon_code' => $coupon?->code,
+                'discount' => $discount,
+                'total' => $subtotal + $deliveryFee - $discount,
             ]);
 
             $order->items()->createMany($items->map(fn (CartItem $item) => [

@@ -151,6 +151,14 @@
                                                 {{ number_format($selected->delivery_fee, 0, ',', ' ') }} FCFA
                                             </td>
                                         </tr>
+                                        @if ($selected->discount > 0)
+                                            <tr>
+                                                <td colspan="3" class="text-right">Code promo ({{ $selected->coupon_code }})</td>
+                                                <td class="text-right text-nowrap text-success">
+                                                    -{{ number_format($selected->discount, 0, ',', ' ') }} FCFA
+                                                </td>
+                                            </tr>
+                                        @endif
                                         <tr>
                                             <td colspan="3" class="text-right font-w600">Total</td>
                                             <td class="text-right text-nowrap font-w600">

@@ -21,6 +21,7 @@ class PermissionSeeder extends Seeder
             'delivery_addresses.view', 'delivery_addresses.create',
             'delivery_addresses.update', 'delivery_addresses.delete',
             'announcements.view', 'announcements.create', 'announcements.update', 'announcements.delete',
+            'coupons.view', 'coupons.create', 'coupons.update', 'coupons.delete',
         ])->map(fn(string $name) => Permission::findOrCreate($name, 'web'));
 
         $admin = Role::findOrCreate('Super Admin', 'web');
