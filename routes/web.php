@@ -41,6 +41,7 @@ Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(func
     Route::resource('announcements', AnnouncementsController::class)->except(['create', 'show', 'edit']);
     Route::resource('coupons', CouponsController::class)->except(['create', 'show', 'edit']);
     Route::resource('orders', OrdersController::class)->only(['index']);
+    Route::get('/orders/{order}/delivery-slip', [OrdersController::class, 'deliverySlip'])->name('orders.delivery-slip');
 });
 
 require __DIR__ . '/auth.php';

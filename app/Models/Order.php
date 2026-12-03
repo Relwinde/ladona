@@ -156,6 +156,15 @@ class Order extends Model
     }
 
     /**
+     * A delivery slip is printed for orders to deliver, once packed (and reprinted afterwards).
+     */
+    public function hasDeliverySlip(): bool
+    {
+        return $this->fulfillment === Fulfillment::DELIVERY
+            && in_array($this->status, [OrderStatus::READY, OrderStatus::COMPLETED], true);
+    }
+
+    /**
      * Page where the customer follows and pays the order, with or without an account.
      * No expiry: they may pay later. Anyone holding the link can open the page.
      */

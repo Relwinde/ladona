@@ -53,6 +53,7 @@
                     <i class="fa fa-eye"></i>
                     <span>Détail</span>
                 </button>
+                <x-orders.delivery-slip-button :order="$order" class="mt-1 mr-1" />
                 <x-orders.transition-buttons :order="$order" />
             </td>
         </tr>
@@ -222,6 +223,7 @@
                         <div class="block-content block-content-full d-flex justify-content-between align-items-center border-top">
                             <button type="button" class="btn btn-alt-primary" data-dismiss="modal">Fermer</button>
                             <div>
+                                <x-orders.delivery-slip-button :order="$selected" class="mr-1" />
                                 <x-orders.transition-buttons :order="$selected" />
                             </div>
                         </div>
