@@ -5,9 +5,11 @@ namespace Tests\Feature;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Livewire\Elements\ProductsList;
+use App\Livewire\Pages\OrderPage;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\User;
 use App\Services\CartService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -50,16 +52,29 @@ class OrangeMoneyPaymentTest extends TestCase
         ]);
     }
 
+    /**
+     * Attach the order to an account, so its page can be opened without the signed link.
+     */
+    private function owner(Order $order): User
+    {
+        $user = User::factory()->create();
+        $order->update(['user_id' => $user->id]);
+
+        return $user;
+    }
+
     private function orderPlaced(int $price = 1500): Testable
     {
         app(CartService::class)->add(Product::factory()->create(['price' => $price]));
 
-        return Livewire::test(ProductsList::class)
+        Livewire::test(ProductsList::class)
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '+22670000000')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
-            ->assertSet('step_number', 3);
+            ->call('placeOrder')
+            ->assertRedirect(Order::sole()->trackingUrl());
+
+        return Livewire::actingAs($this->owner(Order::sole()))->test(OrderPage::class, ['order' => Order::sole()]);
     }
 
     public function test_successful_payment_marks_the_order_as_paid(): void

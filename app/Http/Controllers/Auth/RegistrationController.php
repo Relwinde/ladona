@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Phone;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,12 +20,16 @@ class RegistrationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['phone' => Phone::normalize((string) $request->string('phone'))]);
+
         $request->validate([
             'firstname' => ['bail', 'required', 'string', 'max:255'],
             'lastname'  => ['bail', 'required', 'string', 'max:255'],
             'email'     => ['bail', 'required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone'     => ['bail', 'required', 'string', 'min:8', 'max:30'],
+            'phone'     => ['bail', 'required', 'string', Phone::INTERNATIONAL_RULE],
             'password'  => ['bail', 'required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'phone.regex' => Phone::internationalMessage(),
         ]);
 
         $user = User::create([

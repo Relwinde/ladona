@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 
     Route::view('forgot_password', 'pages.auth.password.forgot')->name('auth.password.forgot');
     Route::post('/send_reset_mail', SendResetLinkController::class)->name('auth.password.send_reset_mail');
-    Route::view('/new_password/{token}', ResetController::class)->name('auth.password.new.view');
+    Route::get('/new_password/{token}', ResetController::class)->name('auth.password.new.view');
     Route::post('/update_password', UpdateController::class)->name('auth.password.new.set');
 });
 

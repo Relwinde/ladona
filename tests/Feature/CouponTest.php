@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Exceptions\InvalidCouponException;
 use App\Livewire\Elements\ProductsList;
+use App\Livewire\Pages\OrderPage;
 use App\Models\Coupon;
 use App\Models\DeliveryAddress;
 use App\Models\Order;
@@ -154,7 +155,7 @@ class CouponTest extends TestCase
         $this->assertSame(1000, $component->get('discount'));
         $this->assertSame(10000, $component->get('orderTotal'));
 
-        $component->call('placeOrder', true)->assertHasNoErrors()->assertSet('step_number', 3);
+        $component->call('placeOrder')->assertHasNoErrors()->assertRedirect(Order::sole()->trackingUrl());
 
         $order = Order::sole();
         $this->assertSame(10000, $order->subtotal);
@@ -171,7 +172,7 @@ class CouponTest extends TestCase
         $this->checkout()
             ->set('coupon_input', 'livofferte')
             ->call('applyCoupon')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasNoErrors();
 
         $order = Order::sole();
@@ -231,7 +232,7 @@ class CouponTest extends TestCase
         // Same number: the code can be applied (number not checked yet) but the order is refused.
         $this->checkout('+22670000000')
             ->set('coupon_input', 'PROMO10')->call('applyCoupon')->assertHasNoErrors()
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasErrors('coupon_input')
             ->assertSee('Vous avez déjà utilisé ce code promo')
             ->assertSet('coupon_code', null)
@@ -241,9 +242,9 @@ class CouponTest extends TestCase
         // Another number: accepted.
         $this->checkout('+22672222222')
             ->set('coupon_input', 'PROMO10')->call('applyCoupon')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasNoErrors()
-            ->assertSet('step_number', 3);
+            ->assertRedirect();
         $this->assertSame(1000, Order::latest('id')->where('customer_whatsapp', '+22672222222')->sole()->discount);
     }
 
@@ -260,17 +261,19 @@ class CouponTest extends TestCase
 
         $coupon = $this->percent(10, ['max_uses' => 1]);
 
-        $component = $this->checkout()
+        $this->checkout()
             ->set('coupon_input', 'PROMO10')->call('applyCoupon')
-            ->call('placeOrder', true)
-            ->assertSet('step_number', 3);
+            ->call('placeOrder')
+            ->assertRedirect();
         $order = Order::where('customer_whatsapp', '+22670000000')->sole();
         $this->assertSame(10000, $order->total);
 
         // Someone else pays with the last use meanwhile.
         $this->paidOrderWith($coupon, '+22673333333');
 
-        $component->set('otp', '123456')->call('payOrder');
+        $component = Livewire::test(OrderPage::class, ['order' => $order])
+            ->set('otp', '123456')
+            ->call('payOrder');
 
         $this->assertSame(0, Payment::count());
         $order->refresh();

@@ -85,6 +85,7 @@ class OrdersTable extends DataTable
             'reference' => $order->reference,
             'status'    => $order->status->render(),
         ]));
+        session()->now('whatsapp_url', $order->whatsappUrl());
     }
 
     public function render()

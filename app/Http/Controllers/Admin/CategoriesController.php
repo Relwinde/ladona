@@ -18,7 +18,7 @@ class CategoriesController extends Controller
         return view('pages.admin.categories');
     }
 
-    #[Middleware('permission:categories.store')]
+    #[Middleware('permission:categories.create')]
     public function store(StoreRequest $request): RedirectResponse
     {
         Category::create($request->validated());

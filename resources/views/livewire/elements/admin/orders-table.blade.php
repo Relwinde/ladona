@@ -4,6 +4,12 @@
     @if (session('success'))
         <div class="mb-3 alert alert-success" role="alert">
             <p class="mb-0">{{ session('success') }}</p>
+            @if (session('whatsapp_url'))
+                <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener" class="mt-2 btn btn-sm btn-success">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>Prévenir sur WhatsApp</span>
+                </a>
+            @endif
         </div>
     @endif
 

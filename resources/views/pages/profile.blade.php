@@ -25,30 +25,39 @@
                     <div style="overflow-x: scroll;">
                         <table>
                             <thead>
-                                <th>Référence</th>
-                                <th>Mode</th>
-                                <th>Status</th>
-                                <th>Total</th>
-                                <th>Passé le</th>
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Mode</th>
+                                    <th>Statut</th>
+                                    <th>Total</th>
+                                    <th>Passée le</th>
+                                    <th></th>
+                                </tr>
                             </thead>
 
                             <tbody>
                                 @forelse ($orders as $order)
-                                    <td class="font-w600">{{ $order->reference }}</td>
-                                    <td>{{ $order->fulfillment->render() }}</td>
-                                    <td>{{ $order->fulfillment->render() }}</td>
-                                    <td>
-                                        <span class="badge badge-{{ $order->status->badge() }}">{{ $order->status->render() }}</span>
-                                    </td>
-                                    <td class="text-nowrap">{{ number_format($order->total, 0, ',', ' ') }} FCFA</td>
-                                    <td class="text-nowrap">{{ $order->created_at->format('d-m-Y à H:i') }}</td>
+                                    <tr>
+                                        <td class="font-w600"><a href="{{ route('order.track', $order) }}">{{ $order->reference }}</a></td>
+                                        <td>{{ $order->fulfillment->render() }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ $order->status->badge() }}">{{ $order->status->render() }}</span>
+                                        </td>
+                                        <td class="text-nowrap">{{ number_format($order->total, 0, ',', ' ') }} FCFA</td>
+                                        <td class="text-nowrap">{{ $order->created_at->format('d-m-Y à H:i') }}</td>
+                                        <td class="text-nowrap">
+                                            <a href="{{ route('order.track', $order) }}">{{ $order->isPayable() ? 'Payer' : 'Suivre' }}</a>
+                                        </td>
+                                    </tr>
                                 @empty
-                                    <td colspan="5">
-                                        <div class="w-full text-center py-4">
-                                            <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
-                                            <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
-                                        </div>
-                                    </td>
+                                    <tr>
+                                        <td colspan="6">
+                                            <div class="w-full text-center py-4">
+                                                <p class="mb-3">Vous n’avez pas encore de commande enregistrée.</p>
+                                                <a href="{{ url('/shop') }}" class="th-btn">Découvrir la boutique</a>
+                                            </div>
+                                        </td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>

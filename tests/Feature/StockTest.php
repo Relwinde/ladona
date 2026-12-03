@@ -7,6 +7,7 @@ use App\Enums\StockMovementType;
 use App\Exceptions\InsufficientStockException;
 use App\Livewire\Elements\Admin\StockMovementsTable;
 use App\Livewire\Elements\ProductsList;
+use App\Livewire\Pages\OrderPage;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
@@ -152,7 +153,7 @@ class StockTest extends TestCase
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '+22670000000')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasErrors('cart')
             ->assertSet('step_number', 2)
             ->assertSee('Stock insuffisant');
@@ -186,18 +187,21 @@ class StockTest extends TestCase
         Http::fake();
 
         $product = Product::factory()->create(['stock' => 5]);
+        $user = User::factory()->create();
+        $this->actingAs($user);
         app(CartService::class)->add($product);
 
-        $component = Livewire::test(ProductsList::class)
+        Livewire::test(ProductsList::class)
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '+22670000000')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
-            ->assertSet('step_number', 3);
+            ->call('placeOrder')
+            ->assertRedirect(Order::sole()->trackingUrl());
 
         Product::whereKey($product->id)->update(['stock' => 0]);
 
-        $component->set('otp', '482913')
+        Livewire::test(OrderPage::class, ['order' => Order::sole()])
+            ->set('otp', '482913')
             ->call('payOrder')
             ->assertSee('Stock insuffisant');
 

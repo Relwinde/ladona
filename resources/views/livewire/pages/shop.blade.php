@@ -2,7 +2,7 @@
     <!--==============================
         Breadcumb
     ============================== -->
-    <div class="breadcumb-wrapper breadcumb-compact" data-bg-src="assets/img/breadcumb/breadcumb-bg-2.jpg">
+    <div class="breadcumb-wrapper breadcumb-compact" data-bg-src="{{ asset('assets/img/breadcumb/breadcumb-bg-2.jpg') }}">
         <div class="container">
             <div class="breadcumb-content">
                 <h2 class="breadcumb-title">Shop</h2>

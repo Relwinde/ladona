@@ -117,4 +117,44 @@ class AdminOrdersTableTest extends TestCase
 
         $this->assertStringStartsWith('https://wa.me/22670123456?text=', $order->whatsappUrl());
     }
+
+    public function test_whatsapp_message_matches_the_status_and_links_to_the_order(): void
+    {
+        $expected = [
+            [OrderStatus::PENDING, 'en attente de paiement'],
+            [OrderStatus::PAID, 'bien reçu le paiement'],
+            [OrderStatus::PREPARING, 'en cours de préparation'],
+            [OrderStatus::READY, 'venir la retirer'],
+            [OrderStatus::COMPLETED, 'est terminée'],
+            [OrderStatus::CANCELLED, 'a été annulée'],
+        ];
+
+        foreach ($expected as [$status, $text]) {
+            $order = Order::factory()->create(['status' => $status]);
+
+            $this->assertStringContainsString($text, $order->whatsappMessage());
+            $this->assertStringContainsString($order->reference, $order->whatsappMessage());
+            $this->assertStringEndsWith($order->trackingUrl(), $order->whatsappMessage());
+        }
+
+        $delivery = Order::factory()->create([
+            'status' => OrderStatus::READY,
+            'fulfillment' => 'delivery',
+            'delivery_address' => 'Ouaga 2000',
+        ]);
+        $this->assertStringContainsString('va vous être livrée (Ouaga 2000)', $delivery->whatsappMessage());
+    }
+
+    public function test_status_change_offers_to_notify_the_customer(): void
+    {
+        $this->actingAs($this->admin());
+        $order = Order::factory()->create(['status' => OrderStatus::PAID]);
+
+        $component = Livewire::test(OrdersTable::class)
+            ->assertDontSee('Prévenir sur WhatsApp')
+            ->call('transition', $order->id, OrderStatus::PREPARING->value)
+            ->assertSee('Prévenir sur WhatsApp');
+
+        $this->assertStringContainsString(e($order->fresh()->whatsappUrl()), $component->html());
+    }
 }

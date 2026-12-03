@@ -6,6 +6,7 @@ use App\Enums\CartStatus;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Livewire\Elements\ProductsList;
+use App\Livewire\Pages\OrderPage;
 use App\Models\Cart;
 use App\Models\DeliveryAddress;
 use App\Models\Order;
@@ -122,7 +123,7 @@ class CartCheckoutTest extends TestCase
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '')
             ->set('fulfillment', 'delivery')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasErrors(['customer_whatsapp' => 'required', 'delivery_address_id' => 'required']);
 
         $this->assertSame(0, Order::count());
@@ -142,9 +143,9 @@ class CartCheckoutTest extends TestCase
         $this->assertSame(1000, $component->get('deliveryFee'));
         $this->assertSame(3500, $component->get('orderTotal'));
 
-        $component->call('placeOrder', true)
+        $component->call('placeOrder')
             ->assertHasNoErrors()
-            ->assertSet('step_number', 3);
+            ->assertRedirect(Order::sole()->trackingUrl());
 
         $order = Order::sole();
         $this->assertSame(2500, $order->subtotal);
@@ -172,7 +173,7 @@ class CartCheckoutTest extends TestCase
 
         $this->assertSame(0, $component->get('deliveryFee'));
 
-        $component->call('placeOrder', false)->assertHasNoErrors();
+        $component->call('placeOrder')->assertHasNoErrors();
 
         $order = Order::sole();
         $this->assertSame(0, $order->delivery_fee);
@@ -189,7 +190,7 @@ class CartCheckoutTest extends TestCase
             ->set('customer_whatsapp', '+22670000000')
             ->set('fulfillment', 'delivery')
             ->set('delivery_address_id', '01JUNKNOWNZONE0000000000000')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasErrors(['delivery_address_id' => 'exists']);
 
         $this->assertSame(0, Order::count());
@@ -233,9 +234,9 @@ class CartCheckoutTest extends TestCase
             ->set('customer_name', 'Claire')
             ->set('customer_whatsapp', '00 33 6.12-34-56-78')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', false)
+            ->call('placeOrder')
             ->assertHasNoErrors()
-            ->assertSet('step_number', 3);
+            ->assertRedirect(Order::sole()->trackingUrl());
 
         $this->assertSame('+33612345678', Order::sole()->customer_whatsapp);
     }
@@ -248,7 +249,7 @@ class CartCheckoutTest extends TestCase
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '70 00 00 00')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasErrors(['customer_whatsapp' => 'regex']);
 
         $this->assertSame(0, Order::count());
@@ -276,21 +277,24 @@ class CartCheckoutTest extends TestCase
         $this->fakeOrangeMoney();
         $product = Product::factory()->create(['price' => 1000]);
 
-        $component = Livewire::test(ProductsList::class)
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)->test(ProductsList::class)
             ->call('addProduct', $product->id)
             ->assertDispatched('cart-updated', count: 1)
             ->set('customer_name', 'Awa')
             ->set('customer_whatsapp', '+226 70 00 00 00')
             ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
+            ->call('placeOrder')
             ->assertHasNoErrors()
-            ->assertSet('step_number', 3)
-            ->assertSet('payer_phone', '70000000');
+            ->assertRedirect(Order::sole()->trackingUrl());
 
         $order = Order::sole();
         $this->assertSame('+22670000000', $order->customer_whatsapp);
 
-        $component->set('otp', '123456')
+        Livewire::actingAs($user)->test(OrderPage::class, ['order' => Order::sole()])
+            ->assertSet('payer_phone', '70000000')
+            ->set('otp', '123456')
             ->call('payOrder')
             ->assertHasNoErrors()
             ->assertSet('otp', '');
@@ -308,13 +312,10 @@ class CartCheckoutTest extends TestCase
     public function test_orange_money_number_must_be_from_burkina_faso(): void
     {
         $this->fakeOrangeMoney();
-        $this->carts()->add(Product::factory()->create());
+        $user = User::factory()->create();
+        Order::factory()->create(['user_id' => $user->id, 'customer_whatsapp' => '+33612345678']);
 
-        $component = Livewire::test(ProductsList::class)
-            ->set('customer_name', 'Claire')
-            ->set('customer_whatsapp', '+33612345678')
-            ->set('fulfillment', 'pickup')
-            ->call('placeOrder', true)
+        $component = Livewire::actingAs($user)->test(OrderPage::class, ['order' => Order::sole()])
             ->assertSet('payer_phone', '');
 
         $component->set('payer_phone', '+33612345678')
