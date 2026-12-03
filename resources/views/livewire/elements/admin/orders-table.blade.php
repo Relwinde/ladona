@@ -1,21 +1,25 @@
 @extends('livewire.elements.admin.data-table')
 
+{{-- Refresh the list periodically so new orders and status changes show up without reloading. --}}
+@section('root-attributes', 'wire:poll.15s')
+
 @section('alerts')
-    @if (session('success'))
-        <div class="mb-3 alert alert-success" role="alert">
-            <p class="mb-0">{{ session('success') }}</p>
-            @if (session('whatsapp_url'))
-                <a href="{{ session('whatsapp_url') }}" target="_blank" rel="noopener" class="mt-2 btn btn-sm btn-success">
+    @if ($alert)
+        <div @class([
+            'mb-3 alert',
+            'alert-success' => $alert['type'] === 'success',
+            'alert-danger' => $alert['type'] === 'error',
+        ]) role="alert">
+            <button type="button" class="close" aria-label="Fermer" wire:click="dismissAlert">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <p class="mb-0">{{ $alert['message'] }}</p>
+            @if (! empty($alert['whatsapp_url']))
+                <a href="{{ $alert['whatsapp_url'] }}" target="_blank" rel="noopener" class="mt-2 btn btn-sm btn-success">
                     <i class="fab fa-whatsapp"></i>
                     <span>Prévenir sur WhatsApp</span>
                 </a>
             @endif
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div class="mb-3 alert alert-danger" role="alert">
-            <p class="mb-0">{{ session('error') }}</p>
         </div>
     @endif
 @endsection

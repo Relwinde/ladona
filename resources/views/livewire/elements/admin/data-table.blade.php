@@ -1,4 +1,4 @@
-<div class="block block-rounded" style="overflow-x: hidden;">
+<div class="block block-rounded" style="overflow-x: hidden;" @yield('root-attributes')>
     <div class="block-content block-content-full">
         @yield('alerts')
 

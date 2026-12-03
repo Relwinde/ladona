@@ -85,6 +85,28 @@ class DeliverySlipTest extends TestCase
         $this->actingAs($user)->get(route('orders.delivery-slip', $this->order()))->assertForbidden();
     }
 
+    public function test_staff_with_only_orders_view_can_print_but_not_move_the_order(): void
+    {
+        $role = Role::findOrCreate('Préparateur', 'web');
+        $role->givePermissionTo('orders.view');
+        $this->actingAs(User::factory()->create()->assignRole($role));
+
+        $order = $this->order();
+
+        $this->get(route('orders.delivery-slip', $order))->assertOk();
+
+        Livewire::test(OrdersTable::class)
+            ->assertSee(route('orders.delivery-slip', $order))
+            ->assertDontSee(OrderStatus::COMPLETED->actionLabel());
+    }
+
+    public function test_client_is_sent_to_its_profile(): void
+    {
+        $this->actingAs(User::factory()->create()->assignRole('Client'))
+            ->get(route('orders.delivery-slip', $this->order()))
+            ->assertRedirect(route('profile.view'));
+    }
+
     public function test_guest_is_redirected_to_login(): void
     {
         $this->get(route('orders.delivery-slip', $this->order()))->assertRedirect(route('auth.login.view'));

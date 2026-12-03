@@ -15,7 +15,12 @@ class EnsureUserIsAdmin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user()->hasRole('Client')) {
+        // Allow-list: only staff, i.e. accounts holding a role other than Client.
+        // Customers and accounts without any role are sent to their profile.
+        $user = $request->user();
+        $isStaff = ! $user->hasRole('Client') && $user->getRoleNames()->isNotEmpty();
+
+        if (! $isStaff) {
             return to_route('profile.view');
         }
 

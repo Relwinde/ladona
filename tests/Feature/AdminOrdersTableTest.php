@@ -157,4 +157,31 @@ class AdminOrdersTableTest extends TestCase
 
         $this->assertStringContainsString(e($order->fresh()->whatsappUrl()), $component->html());
     }
+
+    public function test_orders_list_refreshes_itself_periodically(): void
+    {
+        $this->actingAs($this->admin());
+
+        $component = Livewire::test(OrdersTable::class)
+            ->assertDontSee('LD-261126-NEW1');
+
+        Order::factory()->create(['reference' => 'LD-261126-NEW1']);
+
+        $component->assertSeeHtml('wire:poll.15s')
+            ->call('$refresh')
+            ->assertSee('LD-261126-NEW1');
+    }
+
+    public function test_status_change_alert_survives_the_periodic_refresh(): void
+    {
+        $this->actingAs($this->admin());
+        $order = Order::factory()->create(['status' => OrderStatus::PAID]);
+
+        Livewire::test(OrdersTable::class)
+            ->call('transition', $order->id, OrderStatus::PREPARING->value)
+            ->call('$refresh')
+            ->assertSee('Prévenir sur WhatsApp')
+            ->call('dismissAlert')
+            ->assertDontSee('Prévenir sur WhatsApp');
+    }
 }
