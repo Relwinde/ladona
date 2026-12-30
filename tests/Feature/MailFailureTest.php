@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\PermissionSeeder;
@@ -13,6 +14,7 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\RawMessage;
 use Tests\TestCase;
+use Throwable;
 
 /**
  * When the SMTP server is down, pages show a message instead of a 500 error.
@@ -56,7 +58,7 @@ class MailFailureTest extends TestCase
             'password_confirmation' => 'secret-password',
         ])
             ->assertRedirect(route('verification.notice'))
-            ->assertSessionHas('error', __('messages.auth.verification.notSentOnRegister'));
+            ->assertSessionHas('error', $this->withDebugError(__('messages.auth.verification.notSentOnRegister')));
 
         $this->assertAuthenticated();
         $this->assertTrue(User::where('email', 'awa@example.com')->exists());
@@ -70,7 +72,7 @@ class MailFailureTest extends TestCase
             ->from(route('verification.notice'))
             ->post(route('verification.send'))
             ->assertRedirect(route('verification.notice'))
-            ->assertSessionHas('error', __('messages.auth.verification.sendFailed'));
+            ->assertSessionHas('error', $this->withDebugError(__('messages.auth.verification.sendFailed')));
     }
 
     public function test_admin_created_account_is_kept_when_the_credentials_email_fails(): void
@@ -84,7 +86,7 @@ class MailFailureTest extends TestCase
                 'role' => Role::findByName('Client', 'web')->id,
                 'firstname' => 'Awa', 'lastname' => 'Traoré', 'email' => 'awa@example.com',
             ])
-            ->assertSessionHas('error', __('messages.users.credentialsNotSent'));
+            ->assertSessionHas('error', $this->withDebugError(__('messages.users.credentialsNotSent')));
 
         $this->assertTrue(User::where('email', 'awa@example.com')->exists());
     }
@@ -96,6 +98,29 @@ class MailFailureTest extends TestCase
         $this->from(route('auth.password.forgot'))
             ->post(route('auth.password.send_reset_mail'), ['email' => $user->email])
             ->assertRedirect(route('auth.password.forgot'))
-            ->assertSessionHas('error', __('messages.auth.password.sendFailed'));
+            ->assertSessionHas('error', $this->withDebugError(__('messages.auth.password.sendFailed')));
+    }
+
+    public function test_production_hides_the_smtp_error(): void
+    {
+        // Called directly: switching a whole HTTP request to production re-enables CSRF and more.
+        $controller = new class extends Controller {
+            public function message(Throwable $e): string
+            {
+                return $this->mailFailure($e, 'Email non envoyé.');
+            }
+        };
+        $error = new TransportException('Connection could not be established with host "smtp.test:465"');
+
+        $this->assertSame('Email non envoyé. (Erreur : Connection could not be established with host "smtp.test:465")', $controller->message($error));
+
+        $this->app['env'] = 'production';
+        $this->assertSame('Email non envoyé.', $controller->message($error));
+    }
+
+    /** Outside production, the friendly message is followed by the real SMTP error. */
+    private function withDebugError(string $message): string
+    {
+        return $message.' (Erreur : Connection could not be established with host "smtp.test:465")';
     }
 }

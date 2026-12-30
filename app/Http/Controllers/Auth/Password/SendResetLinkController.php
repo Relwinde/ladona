@@ -22,9 +22,7 @@ class SendResetLinkController extends Controller
                 $request->only('email')
             );
         } catch (TransportExceptionInterface $e) {
-            report($e);
-
-            return back()->with('error', __('messages.auth.password.sendFailed'));
+            return back()->with('error', $this->mailFailure($e, __('messages.auth.password.sendFailed')));
         }
 
         return $status === Password::RESET_LINK_SENT ?

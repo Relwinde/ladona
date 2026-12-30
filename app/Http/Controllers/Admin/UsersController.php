@@ -38,9 +38,7 @@ class UsersController extends Controller
             event(new AccountCreated($user, $password));
         } catch (TransportExceptionInterface $e) {
             // The account is kept; the user can still get in through "Mot de passe oublié".
-            report($e);
-
-            return back()->with('error', __('messages.users.credentialsNotSent'));
+            return back()->with('error', $this->mailFailure($e, __('messages.users.credentialsNotSent')));
         }
 
         return back()->with('success', __('messages.users.created'));
