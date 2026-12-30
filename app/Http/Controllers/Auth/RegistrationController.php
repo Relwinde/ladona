@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegistrationController extends Controller
 {
@@ -41,7 +42,15 @@ class RegistrationController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        event(new Registered($user));
+        try {
+            event(new Registered($user));
+        } catch (TransportExceptionInterface $e) {
+            // The account exists already: don't crash, let them resend the link from the notice page.
+            report($e);
+
+            return to_route('verification.notice')
+                ->with('error', __('messages.auth.verification.notSentOnRegister'));
+        }
 
         return to_route('verification.notice');
     }

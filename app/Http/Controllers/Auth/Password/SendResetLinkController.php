@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class SendResetLinkController extends Controller
 {
@@ -16,9 +17,15 @@ class SendResetLinkController extends Controller
     {
         $request->validate(['email' => 'bail|required|email']);
         
-        $status = Password::sendResetLink(
-            $request->only('email')
-        );
+        try {
+            $status = Password::sendResetLink(
+                $request->only('email')
+            );
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            return back()->with('error', __('messages.auth.password.sendFailed'));
+        }
 
         return $status === Password::RESET_LINK_SENT ?
             back()->with('success', __($status)) :

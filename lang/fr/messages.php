@@ -6,6 +6,11 @@ return [
 			'alreadyVerified' => 'Votre adresse email est déjà vérifiée.',
 			'verified' => 'Votre adresse email a été vérifiée.',
 			'linkSent' => 'Un nouveau lien de vérification vient de vous être envoyé.',
+			'notSentOnRegister' => 'Votre compte est créé, mais l\'email de vérification n\'a pas pu être envoyé. Réessayez avec le bouton ci-dessous.',
+			'sendFailed' => 'L\'email n\'a pas pu être envoyé, réessayez dans quelques minutes.',
+		],
+		'password' => [
+			'sendFailed' => 'L\'email de réinitialisation n\'a pas pu être envoyé, réessayez dans quelques minutes.',
 		],
 		'profile' => [
 			'updated' => [
@@ -20,8 +25,9 @@ return [
 		'updated' => 'Le compte utilisateur a été modifié avec succès.',
 		'deleted' => 'Le compte utilisateur a été supprimé avec succès.',
 		'notFound' => 'Le compte utilisateur n\'existe plus.',
+		'credentialsNotSent' => 'Le compte a été créé, mais l\'email des identifiants n\'a pas pu être envoyé. L\'utilisateur peut passer par « Mot de passe oublié »',
 	],
-	
+
 	'categories' => [
 		'created' => 'La catégorie a été ajoutée avec succès.',
 		'updated' => 'La catégorie a été modifiée avec succès.',
