@@ -19,9 +19,7 @@ class SendVerifyLinkController extends Controller
         try {
             $request->user()->sendEmailVerificationNotification();
         } catch (TransportExceptionInterface $e) {
-            report($e);
-
-            return back()->with('error', __('messages.auth.verification.sendFailed'));
+            return back()->with('error', $this->mailFailure($e, __('messages.auth.verification.sendFailed')));
         }
 
         return back()->with('success', __('messages.auth.verification.linkSent'));
