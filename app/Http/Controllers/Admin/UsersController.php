@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class UsersController extends Controller
 {
@@ -32,7 +33,15 @@ class UsersController extends Controller
         ]);
 
         $user->assignRole($request->safe()->input('role'));
-        event(new AccountCreated($user, $password));
+
+        try {
+            event(new AccountCreated($user, $password));
+        } catch (TransportExceptionInterface $e) {
+            // The account is kept; the user can still get in through "Mot de passe oublié".
+            report($e);
+
+            return back()->with('error', __('messages.users.credentialsNotSent'));
+        }
 
         return back()->with('success', __('messages.users.created'));
     }

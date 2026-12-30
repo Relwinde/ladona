@@ -3,6 +3,7 @@ namespace App\Http\Controllers\Auth\Verification;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class SendVerifyLinkController extends Controller
 {
@@ -15,7 +16,13 @@ class SendVerifyLinkController extends Controller
             return redirect('/')->with('success', __('messages.auth.verification.alreadyVerified'));
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            return back()->with('error', __('messages.auth.verification.sendFailed'));
+        }
 
         return back()->with('success', __('messages.auth.verification.linkSent'));
     }
