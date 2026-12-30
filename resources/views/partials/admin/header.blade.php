@@ -45,6 +45,13 @@
 
         <!-- Right Section -->
         <div class="d-flex align-items-center">
+            <!-- Paid Orders Notifications -->
+            @can('orders.view')
+                @livewire('elements.admin.paid-orders-notifications')
+                @include('partials.admin.paid-orders-notifier-script')
+            @endcan
+            <!-- END Paid Orders Notifications -->
+
             <!-- User Dropdown -->
             <div class="dropdown d-inline-block ml-2">
                 <button type="button" class="btn btn-sm btn-dual d-flex align-items-center"

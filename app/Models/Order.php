@@ -6,6 +6,7 @@ use App\Enums\Fulfillment;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
+use App\Events\OrderPaid;
 use App\Services\StockService;
 use App\Traits\DashboardFilter;
 use App\Traits\Searchable;
@@ -188,6 +189,9 @@ class Order extends Model
             // The ordered units leave the stock as soon as the order is paid.
             app(StockService::class)->reserveForOrder($this);
         });
+
+        // Only once the payment is committed (the early return above prevents a second one).
+        OrderPaid::dispatch($this);
     }
 
     public function stockMovements(): HasMany

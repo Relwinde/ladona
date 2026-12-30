@@ -3,8 +3,10 @@ namespace App\Livewire\Elements\Admin;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Notifications\OrderPaidNotification;
 use DomainException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Url;
 
@@ -43,6 +45,20 @@ class OrdersTable extends DataTable
      */
     public ?array $alert = null;
 
+    /**
+     * ?order=<id> (link of a notification) opens the detail of that order.
+     */
+    public function mount(Collection $_): void
+    {
+        parent::mount($_);
+
+        $orderId = request()->query('order');
+
+        if (is_string($orderId) && Order::whereKey($orderId)->exists()) {
+            $this->showOrder($orderId);
+        }
+    }
+
     public function updatedStatus(): void
     {
         $this->resetPage();
@@ -71,6 +87,12 @@ class OrdersTable extends DataTable
 
         $this->selectedOrderId = $orderId;
         unset($this->selectedOrder);
+
+        // Seen: its "paid" notification no longer counts as unread.
+        auth()->user()->unreadNotifications()
+            ->where('type', OrderPaidNotification::class)
+            ->where('data->order_id', $orderId)
+            ->update(['read_at' => now()]);
 
         $this->dispatch('order-detail-open');
     }
