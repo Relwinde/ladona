@@ -63,6 +63,8 @@ class Dashboard extends Component
     #[Computed]
     public function sparklineStats(): array
     {
+        $this->authorizeSalesFigures();
+
         $today = now()->startOfDay();
         $start = $today->copy()->subDays(13);
         $end = $today->copy()->endOfDay();
@@ -130,6 +132,8 @@ class Dashboard extends Component
     #[Computed]
     public function baseChartDatasets(): array
     {
+        $this->authorizeSalesFigures();
+
         $earnings = $this->getThisAndPrevWeekEarnings();
 
         $datasetModel = [
@@ -159,8 +163,18 @@ class Dashboard extends Component
 
     public function reloadBaseChart(): void
     {
+        $this->authorizeSalesFigures();
+
         $datasets = $this->baseChartDatasets;
         $this->dispatch('chart-updated', $datasets);
+    }
+
+    /**
+     * Orders count and revenue are only for staff allowed to see the orders.
+     */
+    private function authorizeSalesFigures(): void
+    {
+        abort_unless(auth()->user()?->can('orders.view'), 403);
     }
 
     private function getThisAndPrevWeekEarnings(): array

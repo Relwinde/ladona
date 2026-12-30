@@ -32,10 +32,15 @@ class AuthServiceProvider extends ServiceProvider
                 ->view('mails.auth.verify', compact('url'));
         });
 
-        ResetPassword::toMailUsing(function (object $_, string $token) {
+        ResetPassword::toMailUsing(function (object $notifiable, string $token) {
+            $url = route('auth.password.new.view', [
+                'token' => $token,
+                'email' => $notifiable->getEmailForPasswordReset(),
+            ]);
+
             return (new MailMessage)
                 ->subject(__('Réinitialiser votre mot de passe'))
-                ->view('mails.auth.reset-password', compact('token'));
+                ->view('mails.auth.reset-password', compact('url'));
         });
     }
 }

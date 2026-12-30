@@ -8,8 +8,10 @@ return [
 			'linkSent' => 'Un nouveau lien de vérification vient de vous être envoyé.',
 		],
 		'profile' => [
-			'updated.infos' => 'Vos informations ont été mise à jour.',
-			'updated.password' => 'Votre mot de passe a été modifié.',
+			'updated' => [
+				'infos' => 'Vos informations ont été mises à jour.',
+				'password' => 'Votre mot de passe a été modifié.',
+			],
 		]
 	],
 

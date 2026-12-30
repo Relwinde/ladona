@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Models\Announcement;
 use App\Models\Product;
 use App\Services\OrangeMoney\OrangeMoneyClient;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
+use Spatie\Permission\Middleware\PermissionMiddleware;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function ($user, $ability) {
             return $user->hasRole('Super Admin') ? true : null;
         });
+
+        // Replay the admin access checks on every Livewire request, not only on the first page load:
+        // an account whose role or permissions were withdrawn meanwhile can no longer act from an open page.
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsAdmin::class,
+            PermissionMiddleware::class,
+        ]);
 
         // Site-wide promo banner: admin announcements + products currently on promo.
         View::composer('partials.header.promo-bar', function ($view) {

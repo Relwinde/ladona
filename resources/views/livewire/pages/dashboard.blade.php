@@ -143,6 +143,7 @@
 
         <!-- Statistics -->
 
+        @can('orders.view')
         <div class="row">
             <div class="col-xl-8 d-flex flex-column">
                 <!-- Earnings Summary -->
@@ -239,6 +240,7 @@
                 <!-- END Last 2 Weeks -->
             </div>
         </div>
+        @endcan
 
         <!-- End statistics -->
     </div>
@@ -251,7 +253,7 @@
         <script src="{{ asset('assets/admin/js/plugins/jquery-sparkline/jquery.sparkline.min.js') }}"></script>
     @endpush
 
-
+    @can('orders.view')
     @push('scripts')
         <script>
             class DashboardChart {
@@ -304,4 +306,5 @@
             });
         </script>
     @endpush
+    @endcan
 @endonce

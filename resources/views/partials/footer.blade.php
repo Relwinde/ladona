@@ -1,7 +1,7 @@
 <!--==============================
 	Footer Area
 ==============================-->
-<footer class="footer-wrapper footer-layout2" data-bg-src="assets/img/bg/footer_bg_2_2.jpg">
+<footer class="footer-wrapper footer-layout2" data-bg-src="{{ asset('assets/img/bg/footer_bg_2_2.jpg') }}">
     <div class="widget-area">
         <div class="container">
             <div class="row justify-content-between">
@@ -9,7 +9,7 @@
                     <div class="widget footer-widget">
                         <div class="th-widget-about">
                             <div class="about-logo">
-                                <a href="index.html"><img src="assets/img/logo-rect-white.png" alt="LA DONA"></a>
+                                <a href="index.html"><img src="{{ asset('assets/img/logo-rect-white.png') }}" alt="LA DONA"></a>
                             </div>
                             <p class="about-text">Experte de la cosmétique, de la perte de poids et de la prise de forme. La qualité GARANTIE !</p>
                             <div class="th-widget-about">
@@ -59,7 +59,7 @@
                         {{-- <div class="recent-post-wrap">
                             <div class="recent-post">
                                 <div class="media-img">
-                                    <a href="blog-details.html"><img src="assets/img/blog/recent-post-2-1.jpg" alt="Blog Image"></a>
+                                    <a href="blog-details.html"><img src="{{ asset('assets/img/blog/recent-post-2-1.jpg') }}" alt="Blog Image"></a>
                                 </div>
                                 <div class="media-body">
                                     <h4 class="post-title"><a class="text-inherit" href="blog-details.html">Local residents and a few celebrities, too</a></h4>
@@ -70,7 +70,7 @@
                             </div>
                             <div class="recent-post">
                                 <div class="media-img">
-                                    <a href="blog-details.html"><img src="assets/img/blog/recent-post-2-2.jpg" alt="Blog Image"></a>
+                                    <a href="blog-details.html"><img src="{{ asset('assets/img/blog/recent-post-2-2.jpg') }}" alt="Blog Image"></a>
                                 </div>
                                 <div class="media-body">
                                     <h4 class="post-title"><a class="text-inherit" href="blog-details.html">Local residents and a few celebrities, too</a></h4>
@@ -103,7 +103,7 @@
             </div>
         </div>
     </div>
-    <div class="shape-mockup d-none d-xl-block" data-bottom="0%" data-right="0%"><img src="assets/img/shape/leaves_5.png" alt="shape"></div>
+    <div class="shape-mockup d-none d-xl-block" data-bottom="0%" data-right="0%"><img src="{{ asset('assets/img/shape/leaves_5.png') }}" alt="shape"></div>
     <!-- Scroll To Top -->
     <div class="scroll-top">
         <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">

@@ -30,13 +30,19 @@
                 <form action="{{ route('auth.password.new.set') }}" method="POST">
                     @csrf
                     <input type="hidden" name="token" value="{{ $token }}" autocomplete="off" required>
+                    <input type="hidden" name="email" value="{{ old('email', $email) }}" required>
+                    @error('email')
+                        <p class="text-danger mb-0">{{ $message }}</p>
+                    @enderror
                     <div class="py-3">
                         <div class="form-group">
                             <label for="password">Mot de passe</label>
-                            <input type="text"
+                            <input type="password"
                                 class="form-control form-control-alt form-control-lg @error('password') is-invalid @enderror"
                                 id="password" name="password" placeholder="Entrez le mot de passe" required>
-
+                            @error('password')
+                                <p class="text-danger mb-0">{{ $message }}</p>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label for="password_confirmation">Confirmez le mot de passe</label>

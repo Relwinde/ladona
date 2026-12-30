@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\ProductsController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UsersController;
 use App\Livewire\Pages\Dashboard;
+use App\Livewire\Pages\OrderPage;
 use App\Livewire\Pages\Shop;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'pages.index')->name('homepage');
 Route::view('/about', 'pages.about')->name("about");
 Route::get('/shop', Shop::class)->name('shop');
+Route::get('/orders/{order}', OrderPage::class)->name('order.track');
 
 Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(function () {
     Route::get('/', Dashboard::class)->name('admin.dashboard');
@@ -39,6 +41,7 @@ Route::prefix('/admin')->middleware(['auth', 'verified', 'isAdmin'])->group(func
     Route::resource('announcements', AnnouncementsController::class)->except(['create', 'show', 'edit']);
     Route::resource('coupons', CouponsController::class)->except(['create', 'show', 'edit']);
     Route::resource('orders', OrdersController::class)->only(['index']);
+    Route::get('/orders/{order}/delivery-slip', [OrdersController::class, 'deliverySlip'])->name('orders.delivery-slip');
 });
 
 require __DIR__ . '/auth.php';

@@ -17,7 +17,7 @@ class ViewController extends Controller
             return to_route('admin.dashboard');
         }
         
-        $orders = $request->user()->orders;
+        $orders = $request->user()->orders()->latest()->get();
 
         return view('pages.profile', compact('orders'));
     }

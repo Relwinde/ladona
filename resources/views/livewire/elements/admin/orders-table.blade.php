@@ -1,15 +1,25 @@
 @extends('livewire.elements.admin.data-table')
 
-@section('alerts')
-    @if (session('success'))
-        <div class="mb-3 alert alert-success" role="alert">
-            <p class="mb-0">{{ session('success') }}</p>
-        </div>
-    @endif
+{{-- Refresh the list periodically so new orders and status changes show up without reloading. --}}
+@section('root-attributes', 'wire:poll.15s')
 
-    @if (session('error'))
-        <div class="mb-3 alert alert-danger" role="alert">
-            <p class="mb-0">{{ session('error') }}</p>
+@section('alerts')
+    @if ($alert)
+        <div @class([
+            'mb-3 alert',
+            'alert-success' => $alert['type'] === 'success',
+            'alert-danger' => $alert['type'] === 'error',
+        ]) role="alert">
+            <button type="button" class="close" aria-label="Fermer" wire:click="dismissAlert">
+                <span aria-hidden="true">&times;</span>
+            </button>
+            <p class="mb-0">{{ $alert['message'] }}</p>
+            @if (! empty($alert['whatsapp_url']))
+                <a href="{{ $alert['whatsapp_url'] }}" target="_blank" rel="noopener" class="mt-2 btn btn-sm btn-success">
+                    <i class="fab fa-whatsapp"></i>
+                    <span>Prévenir sur WhatsApp</span>
+                </a>
+            @endif
         </div>
     @endif
 @endsection
@@ -47,6 +57,7 @@
                     <i class="fa fa-eye"></i>
                     <span>Détail</span>
                 </button>
+                <x-orders.delivery-slip-button :order="$order" class="mt-1 mr-1" />
                 <x-orders.transition-buttons :order="$order" />
             </td>
         </tr>
@@ -216,6 +227,7 @@
                         <div class="block-content block-content-full d-flex justify-content-between align-items-center border-top">
                             <button type="button" class="btn btn-alt-primary" data-dismiss="modal">Fermer</button>
                             <div>
+                                <x-orders.delivery-slip-button :order="$selected" class="mr-1" />
                                 <x-orders.transition-buttons :order="$selected" />
                             </div>
                         </div>

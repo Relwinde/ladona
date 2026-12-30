@@ -23,6 +23,6 @@ class UpdatePasswordController extends Controller
         ]);
 
         return to_route('profile.view')
-            ->with('status', __('messages.auth.profile.updated.password'));
+            ->with('success', __('messages.auth.profile.updated.password'));
     }
 }

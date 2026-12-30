@@ -21,7 +21,7 @@ class UsersController extends Controller
         return view('pages.admin.users', compact('roles'));
     }
 
-    #[Middleware('permission:users.store')]
+    #[Middleware('permission:users.create')]
     public function store(StoreRequest $request): RedirectResponse
     {
         $password = Str::password();

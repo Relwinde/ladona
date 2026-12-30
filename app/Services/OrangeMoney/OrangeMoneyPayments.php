@@ -25,8 +25,8 @@ class OrangeMoneyPayments
     /**
      * Try to debit the customer for the whole order.
      *
-     * Returns null when nothing was sent because another attempt is still
-     * unconfirmed (sending a new OTP could charge the customer twice).
+     * Returns null when nothing was sent: another attempt is still unconfirmed
+     * (sending a new OTP could charge the customer twice), or the order was cancelled.
      */
     public function pay(Order $order, string $payerPhone, string $otp): ?Payment
     {
@@ -41,8 +41,14 @@ class OrangeMoneyPayments
                 return null;
             }
 
-            if ($order->fresh()->isPaid()) {
+            $current = $order->fresh();
+            if ($current->isPaid()) {
                 return $order->payments()->latest()->first();
+            }
+
+            // Cancelled meanwhile: never debit the customer.
+            if (! $current->isPayable()) {
+                return null;
             }
 
             $payment = $order->startPayment($payerPhone);
