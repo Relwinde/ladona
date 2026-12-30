@@ -1,0 +1,16 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Conserver l'en-tête Authorization (API Sanctum)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Tout envoyer vers public/ (sans boucle)
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Si mod_rewrite est absent : tout bloquer plutôt qu'exposer .env
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

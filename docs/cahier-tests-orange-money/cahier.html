@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Cahier de tests : paiement Orange Money – La Dona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Lato", "Segoe UI", Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #1f2937;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    padding: 20mm 18mm 24mm 18mm;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .footer {
+    position: absolute;
+    left: 18mm; right: 18mm; bottom: 11mm;
+    display: flex; justify-content: space-between;
+    font-size: 8pt; color: #6b7280;
+  }
+  h1, h2, h3, .label { font-family: "Poppins", "Segoe UI", Arial, sans-serif; }
+  h2 { font-size: 19pt; font-weight: 700; color: #1f2937; margin: 0 0 10pt; letter-spacing: -0.2pt; }
+  h2:not(:first-child) { margin-top: 16pt; }
+  h3 { font-size: 12pt; font-weight: 700; margin: 16pt 0 6pt; }
+  p { margin: 0 0 8pt; }
+  .todo { background: #fde68a; padding: 0 3pt; border-radius: 2pt; font-weight: 700; }
+
+  /* Cover */
+  .cover { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding-bottom: 60mm; }
+  .cover h1 { font-size: 21pt; font-weight: 700; margin: 0 0 22pt; letter-spacing: -0.3pt; }
+  .cover .date { font-weight: 700; font-size: 12pt; margin-bottom: 26pt; }
+  .cover .sub { font-size: 11.5pt; margin: 0 0 12pt; }
+
+  /* Table of contents */
+  .toc { margin-top: 18pt; }
+  .toc div { display: flex; align-items: baseline; font-weight: 700; font-size: 10.5pt; margin-bottom: 15pt; }
+  .toc .dots { flex: 1; border-bottom: 1.5pt dotted #1f2937; margin: 0 4pt; transform: translateY(-3pt); }
+
+  /* Info cards (key / value rows) */
+  .card { background: #f4f4f5; border-radius: 6pt; overflow: hidden; margin: 6pt 0 12pt; }
+  .card .row { display: flex; padding: 5pt 11pt; border-bottom: 2pt solid #fff; }
+  .card .row:last-child { border-bottom: none; }
+  .card .label { width: 46mm; flex-shrink: 0; font-weight: 600; font-size: 9.5pt; }
+  .card .value { font-size: 9.5pt; }
+
+  /* Steps */
+  ol.steps { list-style: none; padding: 0; margin: 4pt 0 12pt; counter-reset: s; }
+  ol.steps li { counter-increment: s; position: relative; padding-left: 16pt; margin-bottom: 4pt; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 2pt; font-weight: 700; font-size: 9pt; }
+
+  ul.bullets { margin: 2pt 0 10pt; padding-left: 18pt; }
+  ul.bullets li { margin-bottom: 3pt; }
+
+  /* Data tables */
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 6pt 0 10pt; }
+  thead th { background: #f0f0f0; text-align: left; font-weight: 700; padding: 6pt 7pt; border-bottom: 1.2pt solid #c7c7c7; }
+  tbody td { padding: 6pt 7pt; border-bottom: 0.6pt solid #e5e7eb; vertical-align: top; }
+  tbody tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #fafafa; }
+  td.n { width: 9mm; }
+  .tests td:nth-child(2) { width: 38mm; }
+  .tests td:nth-child(3) { width: 38mm; }
+  .tests td:nth-child(5) { width: 19mm; }
+  .blank td:nth-child(4) { width: 46mm; }
+  .blank td { height: 15mm; }
+  .when { display: block; color: #6b7280; font-size: 8pt; margin-top: 2pt; }
+  .ref { display: block; color: #6b7280; font-size: 7.5pt; margin-top: 2pt; font-family: Consolas, "Courier New", monospace; word-break: break-all; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; }
+
+  .auto tbody.case { break-inside: avoid; }
+  .auto tbody.case td { background: transparent !important; border-bottom: none; padding-bottom: 2pt; }
+  .auto tbody.case tr.refrow td { padding-top: 0; padding-bottom: 6pt; border-bottom: 0.6pt solid #e5e7eb; color: #6b7280; font-size: 7.5pt; }
+  .auto tbody.case tr.refrow code { font-size: 7.5pt; }
+  .auto tbody.case:nth-of-type(even) td { background: #fafafa !important; }
+  .note { background: #f4f4f5; border-radius: 6pt; padding: 9pt 12pt; margin: 10pt 0; font-size: 9.8pt; }
+
+  pre {
+    background: #f4f4f5; border-radius: 6pt; padding: 9pt 11pt; margin: 4pt 0 10pt;
+    font-family: Consolas, "Courier New", monospace; font-size: 7.8pt; line-height: 1.4;
+    white-space: pre-wrap; color: #374151;
+  }
+</style>
+</head>
+<body>
+
+<!-- Page 1 : cover -->
+<div class="page cover">
+  <h1>CAHIER DE TESTS : PAIEMENT ORANGE MONEY</h1>
+  <div class="date">du 30/12/2026</div>
+  <p class="sub"><span class="todo">[TITULAIRE À COMPLÉTER]</span> – Boutique en ligne La Dona</p>
+  <p class="sub">Intégration Orange Connect Burkina Faso</p>
+</div>
+
+<!-- Page 2 : contents -->
+<div class="page">
+  <h2>Sommaire</h2>
+  <div class="toc">
+    <div>1. Objet et contexte<span class="dots"></span>3</div>
+    <div>2. Adresse IP de production<span class="dots"></span>3</div>
+    <div>3. Parcours de paiement<span class="dots"></span>3</div>
+    <div>4. Tests à réaliser sur la sandbox Orange<span class="dots"></span>4</div>
+    <div>5. Tests automatisés de l'application<span class="dots"></span>5</div>
+    <div>6. Limites et points à confirmer<span class="dots"></span>7</div>
+    <div>7. Annexe : format des requêtes envoyées à Orange<span class="dots"></span>7</div>
+  </div>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 2</span></div>
+</div>
+
+<!-- Page 3 : sections 1-3 -->
+<div class="page">
+  <h2>1. Objet et contexte</h2>
+  <p>Ce cahier présente les tests de l'intégration du paiement Orange Money dans La Dona, la boutique en ligne de <span class="todo">[TITULAIRE À COMPLÉTER]</span>. Il accompagne la demande d'activation en production sur Orange Connect Burkina Faso.</p>
+  <div class="card">
+    <div class="row"><div class="label">Application</div><div class="value">La Dona (Orange Connect Burkina Faso)</div></div>
+    <div class="row"><div class="label">Titulaire</div><div class="value"><span class="todo">[À COMPLÉTER]</span></div></div>
+    <div class="row"><div class="label">API utilisée</div><div class="value">Paiement en ligne : paiement par OTP et vérification de statut</div></div>
+    <div class="row"><div class="label">Usage</div><div class="value">Paiement des commandes passées sur la boutique La Dona</div></div>
+    <div class="row"><div class="label">Tests sandbox</div><div class="value">À exécuter sur l'environnement de test Orange (section 4)</div></div>
+    <div class="row"><div class="label">Tests automatisés</div><div class="value">30 décembre 2026, avec des réponses Orange simulées</div></div>
+  </div>
+
+  <h2>2. Adresse IP de production</h2>
+  <div class="card">
+    <div class="row"><div class="label">Adresse IP à autoriser</div><div class="value"><span class="todo">[À COMPLÉTER]</span> (IPv4, serveur <span class="todo">[À COMPLÉTER]</span>)</div></div>
+    <div class="row"><div class="label">Sens des appels</div><div class="value">Du serveur La Dona vers api-connect.orange.bf, en HTTPS</div></div>
+  </div>
+  <p>Tous les appels vers Orange partent de ce serveur, jamais du navigateur du client.</p>
+
+  <h2>3. Parcours de paiement</h2>
+  <ol class="steps">
+    <li>Le client passe sa commande sur La Dona, puis ouvre la page de suivi de cette commande.</li>
+    <li>Il saisit son numéro Orange Money (numéro burkinabè à 8 chiffres) et génère un code OTP pour le montant de la commande en composant <code>*144*4*6*montant#</code>, puis le saisit sur La Dona.</li>
+    <li>Le serveur vérifie le stock et le code promo de la commande avant tout débit, puis envoie la demande de paiement à Orange.</li>
+    <li>Si Orange confirme le paiement, la commande passe à « payée » : le stock est réservé et l'équipe est notifiée.</li>
+    <li>En cas de délai dépassé, d'erreur serveur ou de statut inconnu, le paiement reste en attente et aucun nouvel essai n'est possible pendant 30 minutes. Son statut est vérifié auprès d'Orange à la demande du client, et toutes les 5 minutes par une tâche planifiée.</li>
+  </ol>
+  <table>
+    <thead><tr><th>Service</th><th>Appel</th><th>Authentification</th></tr></thead>
+    <tbody>
+      <tr><td>Jeton d'accès</td><td>POST /auth/v2</td><td>client_id et client_secret</td></tr>
+      <tr><td>Paiement par OTP</td><td>POST /gate/v1/api/payment/otp</td><td>Jeton et x-api-key</td></tr>
+      <tr><td>Vérification de statut</td><td>POST /gate/v1/api/payment/enquiry</td><td>Jeton et x-api-key</td></tr>
+    </tbody>
+  </table>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 3</span></div>
+</div>
+
+<!-- Page 4 : sandbox -->
+<div class="page">
+  <h2>4. Tests à réaliser sur la sandbox Orange</h2>
+  <p>Appels réels à l'API Orange, à exécuter sur l'environnement de test. Les colonnes « Résultat obtenu » et « Statut » sont à remplir lors des essais, en indiquant l'heure (GMT).</p>
+  <table class="tests blank">
+    <thead><tr><th>N°</th><th>Cas de test</th><th>Résultat attendu</th><th>Résultat obtenu</th><th>Statut</th></tr></thead>
+    <tbody>
+      <tr><td class="n">S1</td><td>Obtention du jeton d'accès<span class="when">Heure : ______</span></td><td>Jeton délivré (HTTP 200)</td><td></td><td></td></tr>
+      <tr><td class="n">S2</td><td>Appel sans clé x-api-key<span class="when">Heure : ______</span></td><td>Appel refusé (HTTP 401)</td><td></td><td></td></tr>
+      <tr><td class="n">S3</td><td>Paiement de ______ FCFA avec un OTP valide<span class="when">Heure : ______</span></td><td>Paiement accepté, référence Orange retournée</td><td></td><td></td></tr>
+      <tr><td class="n">S4</td><td>Statut par référence La Dona, externalReferenceId<span class="when">Heure : ______</span></td><td>Paiement confirmé, même transaction</td><td></td><td></td></tr>
+      <tr><td class="n">S5</td><td>Statut par référence Orange, referenceId<span class="when">Heure : ______</span></td><td>Paiement confirmé, même transaction</td><td></td><td></td></tr>
+      <tr><td class="n">S6</td><td>Paiement avec un OTP incorrect<span class="when">Heure : ______</span></td><td>Paiement refusé, motif retourné par Orange</td><td></td><td></td></tr>
+      <tr><td class="n">S7</td><td>Statut après un OTP refusé<span class="when">Heure : ______</span></td><td>Aucun paiement confirmé</td><td></td><td></td></tr>
+      <tr><td class="n">S8</td><td>Second envoi avec le même externalId<span class="when">Heure : ______</span></td><td>Demande refusée</td><td></td><td></td></tr>
+      <tr><td class="n">S9</td><td>Statut d'une référence inconnue<span class="when">Heure : ______</span></td><td>Aucun paiement confirmé</td><td></td><td></td></tr>
+      <tr><td class="n">S10</td><td>Parcours complet depuis la page commande de La Dona<span class="when">Heure : ______</span></td><td>Commande « payée », stock réservé, équipe notifiée</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="note"><strong>Observation.</strong> La Dona génère une référence externalId unique à chaque essai de paiement (<code>PAY-</code> suivi d'un ULID). Le cas S8 vérifie le refus d'un doublon par Orange : ce doublon ne se produit pas dans l'usage normal de l'application.</div>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 4</span></div>
+</div>
+
+<!-- Page 5 : automated tests A1-A9 -->
+<div class="page">
+  <h2>5. Tests automatisés de l'application</h2>
+  <p>Ces cas vérifient le comportement de La Dona face à des réponses Orange simulées. Ils n'ont pas été exécutés sur la sandbox Orange. Le nom du test automatisé correspondant est indiqué sous chaque cas.</p>
+  <table class="tests auto">
+    <thead><tr><th>N°</th><th>Cas de test</th><th>Résultat attendu</th><th>Résultat obtenu</th><th>Statut</th></tr></thead>
+      <tbody class="case"><tr><td class="n">A1</td><td>Identifiants refusés à l'obtention du jeton (401)</td><td>Aucune demande de paiement envoyée</td><td>Paiement en échec, message « service momentanément indisponible », aucun appel au paiement</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_invalid_credentials_fail_without_sending_the_debit</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A2</td><td>Réutilisation et renouvellement du jeton</td><td>Jeton réutilisé, renouvelé après un 401</td><td>Deux jetons demandés au total, paiement renvoyé avec le nouveau jeton</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_access_token_is_cached_and_renewed_on_401</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A3</td><td>Numéro non burkinabè</td><td>Refus avant tout appel à Orange</td><td>Numéro +33 refusé, aucun paiement créé ; numéro 00226 accepté</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_orange_money_number_must_be_from_burkina_faso</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A4</td><td>Format des numéros envoyés</td><td>226 suivi des 8 chiffres, sans « + »</td><td>Payeur et marchand saisis en local, envoyés au format 226XXXXXXXX</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_local_merchant_number_is_sent_with_the_country_code</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A5</td><td>Paiement réussi</td><td>Commande payée, requête conforme</td><td>Paiement réussi, commande payée ; jeton, x-api-key et tous les champs de la requête vérifiés</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_successful_payment_marks_the_order_as_paid</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A6</td><td>OTP refusé (HTTP 400)</td><td>Paiement refusé avec le motif Orange, nouvel essai possible</td><td>Motif Orange affiché, commande non payée, formulaire OTP de nouveau proposé</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_refused_payment_shows_the_orange_message_and_allows_a_new_attempt</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A7</td><td>Solde insuffisant, puis nouvel essai valide</td><td>Premier essai refusé, second payé</td><td>Premier essai en échec (statut FAILED), second essai réussi, commande payée</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_access_token_is_cached_and_renewed_on_401 (même test que A2)</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A8</td><td>Délai dépassé au paiement</td><td>Paiement en attente, commande non payée</td><td>Paiement en attente (NO_RESPONSE), commande non payée</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_timeout_keeps_the_payment_pending</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A9</td><td>Erreur serveur au paiement (HTTP 503)</td><td>Paiement en attente</td><td>Paiement en attente</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_server_error_keeps_the_payment_pending</code></td></tr></tbody>
+  </table>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 5</span></div>
+</div>
+
+<!-- Page 6 : automated tests A10-A17 -->
+<div class="page">
+  <table class="tests auto">
+    <thead><tr><th>N°</th><th>Cas de test</th><th>Résultat attendu</th><th>Résultat obtenu</th><th>Statut</th></tr></thead>
+      <tbody class="case"><tr><td class="n">A10</td><td>Statut inconnu (PROCESSING), puis confirmation</td><td>En attente, aucun second débit, payée après confirmation</td><td>Second essai bloqué sans appel à Orange, commande payée une fois le statut confirmé</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_unknown_status_stays_pending_and_blocks_a_second_debit_until_confirmed</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A11</td><td>Vérification planifiée des paiements en attente</td><td>Paiement confirmé par la vérification de statut</td><td>Statut demandé avec externalReferenceId, paiement réussi, commande payée</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_scheduled_command_confirms_pending_payments</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A12</td><td>Protection des données sensibles</td><td>OTP, mot de passe, secret, clé et jeton jamais enregistrés</td><td>Aucune de ces valeurs dans les paiements ni les commandes enregistrés</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_secrets_and_otp_are_never_stored</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A13</td><td>Service Orange Money non configuré</td><td>Paiement indisponible, aucun appel</td><td>Message « pas encore disponible », aucun paiement, aucun appel</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_pay_form_is_hidden_when_orange_money_is_not_configured</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A14</td><td>Commande annulée entre-temps</td><td>Aucun débit</td><td>Aucune demande de paiement envoyée</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_the_payment_service_also_refuses_an_order_cancelled_meanwhile</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A15</td><td>Stock épuisé avant le paiement</td><td>Aucun débit</td><td>Message « Stock insuffisant », aucun appel à Orange, commande non payée</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_payment_is_not_sent_when_the_stock_ran_out</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A16</td><td>Code promo épuisé avant le paiement</td><td>Code retiré, nouveau montant annoncé, aucun débit</td><td>Aucun paiement créé, total recalculé et annoncé au client</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_code_used_up_before_payment_is_removed_and_nothing_is_debited</code></td></tr></tbody>
+      <tbody class="case"><tr><td class="n">A17</td><td>Réservation du stock relancée après paiement</td><td>Stock réservé une seule fois</td><td>Un seul mouvement de stock enregistré</td><td>Conforme</td></tr><tr class="refrow"><td></td><td colspan="4">Test automatisé : <code>test_paid_order_reserves_the_stock_once</code></td></tr></tbody>
+  </table>
+  <p>La suite de tests de La Dona a été exécutée le 30 décembre 2026 : 132 tests réussis, aucun échec, dont 62 tests du paiement, de la commande, du stock et des codes promo.</p>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 6</span></div>
+</div>
+
+<!-- Page 7 : limits + annex -->
+<div class="page">
+  <h2>6. Limites et points à confirmer</h2>
+  <h3 style="font-family: Lato, 'Segoe UI', sans-serif; font-size: 10pt; margin-top: 4pt;">Cas non exécutés sur la sandbox</h3>
+  <ul class="bullets">
+    <li>Les cas S1 à S10 de la section 4 sont à exécuter sur l'environnement de test Orange.</li>
+    <li>Solde insuffisant et numéro payeur invalide : codes d'erreur exacts à confirmer par Orange.</li>
+    <li>OTP expiré : non testé.</li>
+    <li>Délai dépassé et indisponibilité du service : vérifiés uniquement par simulation.</li>
+    <li>La vérification de statut envoie externalReferenceId et referenceId ensemble quand les deux sont connus : à valider sur la sandbox.</li>
+  </ul>
+  <h3 style="font-family: Lato, 'Segoe UI', sans-serif; font-size: 10pt;">Informations attendues d'Orange</h3>
+  <ul class="bullets">
+    <li>Confirmation de l'autorisation de l'adresse IP <span class="todo">[À COMPLÉTER]</span>.</li>
+    <li>Identifiants de production et numéro marchand de production.</li>
+    <li>Confirmation de l'adresse de l'API en production.</li>
+    <li>Confirmation du code USSD indiqué au client pour générer son OTP : <code>*144*4*6*montant#</code>.</li>
+    <li>Liste des statuts et des codes d'erreur du paiement par OTP.</li>
+  </ul>
+
+  <h2>7. Annexe : format des requêtes envoyées à Orange</h2>
+  <p>Requêtes telles que La Dona les construit. Les identifiants, mots de passe et codes OTP sont masqués. Les réponses de la sandbox seront ajoutées après les essais de la section 4.</p>
+  <h3>Jeton d'accès</h3>
+<pre>POST /auth/v2   (application/x-www-form-urlencoded)
+
+client_id=****&amp;client_secret=****</pre>
+  <h3>Paiement par OTP</h3>
+<pre>POST /gate/v1/api/payment/otp
+Authorization: Bearer ****
+x-api-key: ****
+
+{
+  "organizationId": "****",
+  "externalId": "PAY-01KD…",
+  "amount": 1500,
+  "phoneNumber": "226******00",
+  "merchantMsisdn": "226******00",
+  "otpCode": "****",
+  "description": "Commande LD-261230-XXXX",
+  "apiUsername": "****",
+  "apiPassword": "****"
+}</pre>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 7</span></div>
+</div>
+
+<!-- Page 8 : annex (continued) -->
+<div class="page">
+  <h3 style="margin-top: 0;">Vérification de statut</h3>
+<pre>POST /gate/v1/api/payment/enquiry
+Authorization: Bearer ****
+x-api-key: ****
+
+{ "externalReferenceId": "PAY-01KD…", "referenceId": "référence Orange, si déjà connue" }</pre>
+  <h3>Interprétation des réponses par La Dona</h3>
+  <table>
+    <thead><tr><th>Réponse d'Orange</th><th>Paiement par OTP</th><th>Vérification de statut</th></tr></thead>
+    <tbody>
+      <tr><td>HTTP 2xx, statut de succès (SUCCESS, SUCCEEDED, SUCCESSFUL…)</td><td>Réussi, commande payée</td><td>Réussi, commande payée</td></tr>
+      <tr><td>HTTP 2xx, statut d'échec (FAILED, REJECTED, EXPIRED…)</td><td>En échec</td><td>En échec</td></tr>
+      <tr><td>HTTP 2xx, autre statut</td><td>En attente</td><td>En attente</td></tr>
+      <tr><td>HTTP 4xx</td><td>En échec, motif affiché au client</td><td>En attente</td></tr>
+      <tr><td>HTTP 5xx ou délai dépassé (45 s)</td><td>En attente</td><td>En attente</td></tr>
+      <tr><td>HTTP 401</td><td colspan="2">Jeton renouvelé, puis requête renvoyée une fois</td></tr>
+    </tbody>
+  </table>
+  <p>Les listes de statuts de succès et d'échec sont réglables sans modification du code, pour suivre la liste officielle qu'Orange fournira.</p>
+  <div class="footer"><span>La Dona</span><span>Cahier de tests Orange Money · 8</span></div>
+</div>
+
+</body>
+</html>
